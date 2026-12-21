@@ -1,0 +1,10 @@
+{
+  "name": "Valley.Presentation",
+  "references": [
+    "Valley.Application",
+    "Valley.Domain",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "noEngineReferences": false
+}

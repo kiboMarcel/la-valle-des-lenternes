@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  companyName: Koffi
+  productName: La Vallée des lanternes
+  defaultScreenOrientation: 1
+  allowedAutorotateToPortrait: 1
+  allowedAutorotateToPortraitUpsideDown: 0
+  allowedAutorotateToLandscapeRight: 0
+  allowedAutorotateToLandscapeLeft: 0
+  bundleVersion: 0.0.1
+  applicationIdentifier:
+    Android: com.koffi.valleelanternes
+  overrideDefaultApplicationIdentifier: 1
+  AndroidBundleVersionCode: 1
+  AndroidTargetArchitectures: 2
+  scriptingBackend:
+    Android: 1
+  activeInputHandler: 1

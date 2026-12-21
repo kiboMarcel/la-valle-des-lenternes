@@ -1,0 +1,6 @@
+{
+  "size":3, "entry":[0,2], "direction":[1,0], "exit":[2,3],
+  "mirrors":[[0,2],[0,0],[2,0]],
+  "initial":["backslash","backslash","slash"],
+  "solution":["slash","slash","backslash"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Valley.EditMode",
+  "references": [
+    "Valley.Infrastructure"
+  ],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

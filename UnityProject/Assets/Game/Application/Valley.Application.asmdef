@@ -1,0 +1,7 @@
+{
+  "name": "Valley.Application",
+  "references": [
+    "Valley.Domain"
+  ],
+  "noEngineReferences": true
+}

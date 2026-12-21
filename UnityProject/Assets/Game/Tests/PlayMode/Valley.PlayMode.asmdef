@@ -1,0 +1,12 @@
+{
+  "name": "Valley.PlayMode",
+  "references": [
+    "Valley.Bootstrap",
+    "UnityEngine.UI"
+  ],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": []
+}

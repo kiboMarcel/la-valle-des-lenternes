@@ -1,0 +1,5 @@
+Économie OK — parcours témoin et 12 ordres avec achats facultatifs au plus tôt.
+Carte OK — 1 zone(s), 240 cases accessibles, parcelles pleines.
+Carte OK — 2 zone(s), 492 cases accessibles, parcelles pleines.
+Carte OK — 3 zone(s), 744 cases accessibles, parcelles pleines.
+Miroirs OK — une solution sur huit, en trois changements.

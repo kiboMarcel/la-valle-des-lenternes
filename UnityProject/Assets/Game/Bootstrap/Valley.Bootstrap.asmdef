@@ -1,0 +1,10 @@
+{
+  "name": "Valley.Bootstrap",
+  "references": [
+    "Valley.Application",
+    "Valley.Domain",
+    "Valley.Infrastructure",
+    "Valley.Presentation"
+  ],
+  "noEngineReferences": false
+}
