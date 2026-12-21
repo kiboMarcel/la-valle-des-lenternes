@@ -1,6 +1,6 @@
 # La Vallée des lanternes
 
-Le prototype P00 est dans UnityProject/. La recette Android reste à faire sur profil de test.
+Le prototype P00 est dans UnityProject/. Essais sur Pixel 6 consignés dans specs/P00.md.
 
 1. Ouvrir le dossier qui contient AGENTS.md dans VS Code et Codex.
 2. Lire SPEC.md, notamment le contrat et la recette.
@@ -9,3 +9,4 @@ Le prototype P00 est dans UnityProject/. La recette Android reste à faire sur p
 5. Conserver les données sources dans content/. Mettre à jour les tests et la spécification à chaque changement de règle.
 
 Le rapport initial porte exclusivement sur les jeux de données fournis. P01 à P07 restent à faire.
+

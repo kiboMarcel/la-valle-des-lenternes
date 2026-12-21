@@ -40,7 +40,8 @@ for entry in assemblies:
 packages = json.loads(read(project / "Packages/manifest.json"))["dependencies"]
 assert {"com.unity.inputsystem", "com.unity.ugui", "com.unity.test-framework"} <= packages.keys()
 player = read(settings / "ProjectSettings.asset")
-for value in ["defaultScreenOrientation: 1", "AndroidTargetArchitectures: 2",
+# Valeur sérialisée par Unity 6000.3 après affectation de UIOrientation.Portrait.
+for value in ["defaultScreenOrientation: 0", "AndroidTargetArchitectures: 2",
               "com.koffi.valleelanternes", "activeInputHandler: 1"]:
     assert value in player, value
 print(f"P00 OK (statique) - {len(guids)} GUID, 7 assemblages, Boot puis World, portrait ARM64.")
