@@ -131,8 +131,48 @@ namespace Valley.Presentation
             safe.anchorMin=new Vector2(0,area.yMin/Screen.height);
             safe.anchorMax=new Vector2(1,area.yMax/Screen.height);
         }
-        void OnEnable() => EnhancedTouchSupport.Enable();
-        void OnDisable() => EnhancedTouchSupport.Disable();
+        bool nativeBack;
+        volatile bool backRequested;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Le rappel Android s'exécute sur le fil de l'interface du téléphone.
+        sealed class BackCallback : AndroidJavaProxy
+        {
+            readonly ShoreView owner;
+            public BackCallback(ShoreView view) : base("android.window.OnBackInvokedCallback") => owner=view;
+            [UnityEngine.Scripting.Preserve]
+            public void onBackInvoked() => owner.backRequested=true;
+        }
+        BackCallback callback;
+        void RegisterBack(bool enable)
+        {
+            using var version=new AndroidJavaClass("android.os.Build$VERSION");
+            if(version.GetStatic<int>("SDK_INT")<33) return;
+            using var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            var activity=player.GetStatic<AndroidJavaObject>("currentActivity");
+            callback ??= new BackCallback(this);
+            activity.Call("runOnUiThread",new AndroidJavaRunnable(()=>{
+                using var dispatcher=activity.Call<AndroidJavaObject>("getOnBackInvokedDispatcher");
+                if(enable) dispatcher.Call("registerOnBackInvokedCallback",1000000,callback);
+                else dispatcher.Call("unregisterOnBackInvokedCallback",callback);
+                activity.Dispose();
+            }));
+            nativeBack=enable;
+        }
+#endif
+        void OnEnable()
+        {
+            EnhancedTouchSupport.Enable();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            RegisterBack(true);
+#endif
+        }
+        void OnDisable()
+        {
+            EnhancedTouchSupport.Disable();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            RegisterBack(false);
+#endif
+        }
         void Refresh() => art.SetVerticesDirty();
         void Recenter() { Center=Actor; Refresh(); }
         void Mode(bool overhead)
@@ -260,7 +300,11 @@ namespace Valley.Presentation
         {
             if(!canvas) return;
             Fit();
-            if(Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
+            if(backRequested||(!nativeBack && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame))
+            {
+                backRequested=false;
+                Back();
+            }
             var touches=FingerTouch.activeTouches;
             if(touches.Count>=2)
             {
