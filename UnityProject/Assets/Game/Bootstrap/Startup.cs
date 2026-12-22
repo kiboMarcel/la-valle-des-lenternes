@@ -15,7 +15,7 @@ namespace Valley.Bootstrap
             if (gameObject.scene.name == "Boot")
                 SceneManager.LoadSceneAsync("World");
             else
-                CounterMenu.Show(new LocalCounter(CounterKey));
+                gameObject.AddComponent<ShoreView>().Setup(new LocalCounter(CounterKey));
         }
     }
 }

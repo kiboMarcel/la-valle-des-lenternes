@@ -16,9 +16,10 @@ public class StartupTests
         try
         {
             yield return SceneManager.LoadSceneAsync("Boot");
-            for (int i = 0; i < 300 && GameObject.Find("Increment") == null; i++)
+            for (int i = 0; i < 300 && GameObject.Find("Pause") == null; i++)
                 yield return null;
             Assert.AreEqual("World", SceneManager.GetActiveScene().name);
+            GameObject.Find("Pause").GetComponent<Button>().onClick.Invoke();
             var button = GameObject.Find("Increment").GetComponent<Button>();
             button.onClick.Invoke();
             Assert.AreEqual("Compteur : 1", button.GetComponentInChildren<Text>().text);

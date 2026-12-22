@@ -1,6 +1,6 @@
 # La Vallée des lanternes
 
-Le prototype P00 est dans UnityProject/. Essais sur Pixel 6 consignés dans specs/P00.md.
+Le prototype de la rive est dans UnityProject/. Voir [P01](specs/P01.md) pour la compilation et les essais restants. Les essais du compteur sur Pixel 6 sont consignés dans [P00](specs/P00.md).
 
 1. Ouvrir le dossier qui contient AGENTS.md dans VS Code et Codex.
 2. Lire SPEC.md, notamment le contrat et la recette.
