@@ -1,7 +1,7 @@
 {
   "name": "Valley.EditMode",
   "references": [
-    "Valley.Infrastructure", "Valley.Domain"
+    "Valley.Infrastructure", "Valley.Domain", "Valley.Application"
   ],
   "noEngineReferences": false,
   "optionalUnityReferences": [

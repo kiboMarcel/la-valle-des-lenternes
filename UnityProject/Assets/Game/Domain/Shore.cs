@@ -7,6 +7,11 @@ namespace Valley.Domain
     public sealed class Shore
     {
         public (int x,int y) Position { get; private set; } = (6,8);
+        public void Restore(int x,int y)
+        {
+            Path.Clear();
+            Position=Inside((x,y))&&!Blocked.Contains((x,y))?(x,y):(6,6);
+        }
         public readonly Queue<Point> Path = new Queue<Point>();
         public readonly HashSet<Point> Blocked = new HashSet<Point> { (12,8),(12,9),(13,8),(13,9) };
         public readonly Dictionary<Point,string> Sites = new Dictionary<Point,string> {

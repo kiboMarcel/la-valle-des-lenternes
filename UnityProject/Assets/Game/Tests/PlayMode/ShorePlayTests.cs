@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
-public class ShorePlayTests
+public class ShorePlayTests : IsolatedProfile
 {
     [UnityTest]
     public IEnumerator PinchDoesNotMoveNao()

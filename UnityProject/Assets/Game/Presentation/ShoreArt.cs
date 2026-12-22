@@ -92,9 +92,18 @@ namespace Valley.Presentation
         {
             for(int i=0;i<8;i++)
             {
-                if(i==3||i==6) continue;
+                bool broken=i==3||i==6;
+                if(broken && !View.DockBuilt && !View.DockPreview) continue;
                 var a=new V(-103+i*14,-i*7);
-                Quad(a,a+new V(102,51),a+new V(114,45),a+new V(12,-6),i%2==0?0xbf8353:0xd79f6c);
+                Quad(a,a+new V(102,51),a+new V(114,45),a+new V(12,-6),
+                    broken && !View.DockBuilt?Paper:i%2==0?0xbf8353:0xd79f6c);
+            }
+            if(View.DockBuilt)
+            {
+                Box(94,0,8,104,Wood);
+                Quad(new V(95,104),new V(52,90),new V(52,88),new V(95,72),Paper);
+                Quad(new V(-101,30),new V(-101,36),new V(0,-15),new V(0,-21),Dark);
+                Quad(new V(0,-15),new V(101,36),new V(101,30),new V(0,-21),Dark);
             }
             foreach(float x in new[]{-100f,100f,0f})
             {

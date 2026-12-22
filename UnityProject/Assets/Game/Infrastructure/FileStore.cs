@@ -1,0 +1,113 @@
+using System;
+using System.IO;
+using UnityEngine;
+using Valley.Application;
+using Valley.Domain;
+
+namespace Valley.Infrastructure
+{
+    public sealed class FileStore : ISaveStore
+    {
+        static readonly object Sync=new object();
+        readonly string root;
+        public string Current=>Path.Combine(root,"profil.json");
+        public string Temp=>Path.Combine(root,"temporaire.json");
+        public string Backup=>Path.Combine(root,"secours.json");
+        string[] Candidates=>new[]{Current,Temp,Backup};
+        public FileStore(string path) => root=path;
+
+        // La représentation canonique évite de valider des champs absents
+        // remplis par défaut par JsonUtility.
+        static Profile Parse(string text,out bool future)
+        {
+            future=false;
+            try
+            {
+                var p=JsonUtility.FromJson<Profile>(text);
+                if(p==null) return null;
+                future=p.schemaVersion>1 || p.contentVersion>1;
+                return p.Valid && JsonUtility.ToJson(p)==text ? p : null;
+            }
+            catch(ArgumentException) { return null; }
+        }
+
+        LoadResult Scan(out string best)
+        {
+            best=null;
+            Profile selected=null;
+            bool found=false;
+            try
+            {
+                foreach(string file in Candidates)
+                {
+                    if(!File.Exists(file)) continue;
+                    found=true;
+                    var p=Parse(File.ReadAllText(file),out bool future);
+                    if(future) return new LoadResult(null,"Sauvegarde plus récente. Version compatible requise.");
+                    if(p!=null && (selected==null || p.revision>selected.revision))
+                    {
+                        best=file;
+                        selected=p;
+                    }
+                }
+            }
+            catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
+            {
+                return new LoadResult(null,"Lecture impossible. Réessayez.");
+            }
+            if(!found) return new LoadResult(new Profile());
+            if(selected==null) return new LoadResult(null,"Fichiers illisibles. Réessayez ou archivez-les.",true);
+            return new LoadResult(selected,best==Current?"":"Sauvegarde récupérée.");
+        }
+
+        public LoadResult Load()
+        {
+            lock(Sync) return Scan(out _);
+        }
+
+        public bool Save(Profile p)
+        {
+            lock(Sync)
+            {
+                var previous=Scan(out string best).Profile;
+                if(previous==null || !p.Valid || p.revision<previous.revision) return false;
+                string json=JsonUtility.ToJson(p);
+                if(best!=null && previous.revision==p.revision && JsonUtility.ToJson(previous)!=json) return false;
+                Directory.CreateDirectory(root);
+                // Toujours conserver le meilleur candidat intact pendant la copie.
+                if(best==Temp) File.Copy(Temp,Backup,true);
+                using(var stream=new FileStream(Temp,FileMode.Create,FileAccess.Write,FileShare.None))
+                using(var writer=new StreamWriter(stream))
+                {
+                    writer.Write(json);
+                    writer.Flush();
+                    stream.Flush(true);
+                }
+                var verified=File.ReadAllText(Temp);
+                if(verified!=json || Parse(verified,out _)==null) return false;
+                if(best==Current && previous.revision<p.revision) File.Copy(Current,Backup,true);
+                if(!File.Exists(Backup)) File.Copy(Temp,Backup);
+                if(File.Exists(Current)) File.Replace(Temp,Current,null);
+                else File.Move(Temp,Current);
+                return true;
+            }
+        }
+
+        public bool Archive()
+        {
+            lock(Sync)
+            {
+                if(!Scan(out _).CanArchive) return false;
+                try
+                {
+                    var folder=Path.Combine(root,"archive-"+Guid.NewGuid().ToString("N"));
+                    Directory.CreateDirectory(folder);
+                    foreach(string file in Candidates)
+                        if(File.Exists(file)) File.Move(file,Path.Combine(folder,Path.GetFileName(file)));
+                    return true;
+                }
+                catch(Exception e) when(e is IOException || e is UnauthorizedAccessException) { return false; }
+            }
+        }
+    }
+}

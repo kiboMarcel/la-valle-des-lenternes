@@ -6,7 +6,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Valley.Bootstrap;
 
-public class StartupTests
+public class StartupTests : IsolatedProfile
 {
     [UnityTest]
     public IEnumerator BootOpensWorldAndClickUpdatesLabel()

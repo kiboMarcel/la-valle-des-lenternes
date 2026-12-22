@@ -1,7 +1,7 @@
 {
   "name": "Valley.PlayMode",
   "references": [
-    "Valley.Bootstrap", "Valley.Domain", "Valley.Presentation",
+    "Valley.Bootstrap", "Valley.Domain", "Valley.Presentation", "Valley.Application", "Valley.Infrastructure",
     "UnityEngine.UI", "Unity.InputSystem"
   ],
   "noEngineReferences": false,

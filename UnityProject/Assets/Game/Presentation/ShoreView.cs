@@ -11,7 +11,7 @@ using Point = System.ValueTuple<int,int>;
 
 namespace Valley.Presentation
 {
-    public sealed class ShoreView : MonoBehaviour
+    public sealed partial class ShoreView : MonoBehaviour
     {
         public readonly Shore Map=new Shore();
         public float Scale { get; private set; }=1.25f;
@@ -36,11 +36,9 @@ namespace Valley.Presentation
             ["Tom"]="Tom observe le reflet de la lanterne.",
             ["Lanterne"]="La mèche a disparu. Le courant l’a emportée.",
             ["Mina"]="La charpentière examine les planches du ponton.",
-            ["Ponton"]="Le ponton est endommagé. La réparation sera disponible à la prochaine étape.",
             ["Parcelle"]="Terrain libre pour un futur bâtiment.",
-            ["Sac"]="6 bois     ·     3 pierres     ·     0 fibre",
             ["Carnet"]="Le reflet\nRetrouver Tom près de la lanterne.",
-            ["Pause"]="La rive   /   Prototype 01"
+            ["Pause"]="La rive   /   Prototype 02"
         };
 
         RectTransform Box(Transform parent,string id,float x,float y,float w,float h,Color color,float anchor=0)
@@ -78,8 +76,9 @@ namespace Valley.Presentation
             return r.GetComponent<Image>();
         }
 
-        public void Setup(ICounter storage)
+        public void Setup(ICounter storage,GameSession game)
         {
+            session=game;
             counter=storage;
             new GameObject("Input",typeof(EventSystem),typeof(InputSystemUIInputModule));
             canvas=new GameObject("Rive",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)).GetComponent<Canvas>();
@@ -100,7 +99,7 @@ namespace Valley.Presentation
             art.raycastTarget=false;
             safe=Box(canvas.transform,"Zone sûre",0,0,0,0,Color.clear);
             Fit();
-            Label(Box(safe,"Lieu",-110,-99,792,144,ink,1),"LA RIVE    /    Matin",46,cream);
+            stockLabel=Label(Box(safe,"Stock",-110,-99,792,144,ink,1),"",40,cream);
             ButtonAt(safe,"Pause","Pause",398,-99,218,()=>Show("Pause"),1);
             hint=Label(Box(safe,"Objectif",0,-251,1014,134,ink,1),"Touchez Tom, le chat près de Nao.",40,gold);
             village=ButtonAt(safe,"Village","Village",-382,103,250,()=>Mode(true));
@@ -111,18 +110,28 @@ namespace Valley.Presentation
             ButtonAt(safe,"Guide","Où aller ?",0,266,304,()=>{ Center=Project((7,8)); hint.text="Tom attend juste à gauche de la lanterne."; Refresh(); });
             ButtonAt(safe,"Moins","−",248,266,160,()=>Zoom(Scale-.15f));
             ButtonAt(safe,"Plus","+",427,266,160,()=>Zoom(Scale+.15f));
-            sheet=Box(safe,"Fiche",0,295,1050,590,ink);
-            title=Label(Box(sheet,"Titre",0,503,990,114,Color.clear),"",61,gold);
-            description=Label(Box(sheet,"Détails",0,370,972,145,Color.clear),"",40,cream);
+            sheet=Box(safe,"Fiche",0,390,1050,780,ink);
+            title=Label(Box(sheet,"Titre",0,704,990,110,Color.clear),"",55,gold);
+            description=Label(Box(sheet,"Détails",0,474,972,322,Color.clear),"",40,cream);
             var count=ButtonAt(sheet,"Increment","",0,230,760,()=>{
                 counter.Increment();
                 increment.text="Compteur : "+counter.Value;
             });
             increment=count.GetComponentInChildren<Text>();
-            ButtonAt(sheet,"Fermer","Fermer",0,76,760,Back);
+            action=ButtonAt(sheet,"Action","",0,230,966,Confirm).GetComponent<Button>();
+            actionLabel=action.GetComponentInChildren<Text>();
+            ButtonAt(sheet,"Fermer","Fermer",0,76,760,()=>{
+                if(session.CanArchive && currentSheet!="Archivage")
+                {
+                    ConfigureSheet("Archivage");
+                    title.text="Nouvelle partie ?";
+                }
+                else if(session.CanArchive) Show("Sauvegarde");
+                else if(session.Pending || session.Locked) Confirm();
+                else Back();
+            });
             sheet.gameObject.SetActive(false);
-            Mode(false);
-            hint.text="Touchez Tom, le chat près de Nao.";
+            RestoreSession();
         }
 
         void Fit()
@@ -177,6 +186,7 @@ namespace Valley.Presentation
         void Recenter() { Center=Actor; Refresh(); }
         void Mode(bool overhead)
         {
+            if(session.Locked || session.Pending) return;
             Village=overhead;
             sheet.gameObject.SetActive(false);
             Map.Path.Clear();
@@ -189,19 +199,30 @@ namespace Valley.Presentation
             incarnate.GetComponentInChildren<Text>().color=Village?cream:ink;
             hint.text=Village?"Glissez sur la rive ou touchez un lieu.":"Touchez le sol pour déplacer Nao.";
             Recenter();
+            SaveLocation();
         }
 
         void Show(string id)
         {
+            if(session.Locked || session.Pending) id="Sauvegarde";
             sheet.gameObject.SetActive(true);
             title.text=id;
             description.text=Details.TryGetValue(id,out string info)?info:"Un repère de la rive.";
             increment.transform.parent.gameObject.SetActive(id=="Pause");
             increment.text="Compteur : "+counter.Value;
+            ConfigureSheet(id);
+            Refresh();
         }
         public void Back()
         {
-            if(Open) sheet.gameObject.SetActive(false);
+            if(session.Locked || session.Pending) { Show("Sauvegarde"); return; }
+            if(Open)
+            {
+                sheet.gameObject.SetActive(false);
+                if(preview && !Village) Recenter();
+                preview=false;
+                Refresh();
+            }
             else Show("Pause");
         }
         public void Drag(Vector2 delta)
@@ -215,11 +236,13 @@ namespace Valley.Presentation
         {
             if(Open) return;
             Scale=Mathf.Clamp(scale,.75f,1.6f);
+            zoomDue=Time.unscaledTime+.4f;
             Refresh();
         }
         public void Visit(Point cell)
         {
             if(Open) return;
+            if(Shore.Dock(cell)) cell=(12,8);
             bool dock=Shore.Dock(cell);
             Map.Sites.TryGetValue(dock?(12,8):cell,out string site);
             if(Village)
@@ -238,6 +261,7 @@ namespace Valley.Presentation
         }
         void Arrive()
         {
+            SaveLocation();
             if(pending!=null)
             {
                 hint.text=pending=="Tom"?Details["Tom"]:pending+" · Vous êtes arrivé.";
@@ -299,6 +323,7 @@ namespace Valley.Presentation
         void Update()
         {
             if(!canvas) return;
+            if(zoomDue>0 && Time.unscaledTime>=zoomDue && !Open) SaveLocation();
             Fit();
             if(backRequested||(!nativeBack && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame))
             {
