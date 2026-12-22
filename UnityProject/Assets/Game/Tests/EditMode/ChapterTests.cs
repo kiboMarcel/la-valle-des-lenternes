@@ -20,7 +20,7 @@ public class ChapterTests
             old=old.Substring(0,old.IndexOf(",\"sora\":",System.StringComparison.Ordinal))+"}";
             File.WriteAllText(store.Current,old);
             var game=new GameSession(store);
-            Assert.AreEqual(3,game.State.schemaVersion);
+            Assert.AreEqual(4,game.State.schemaVersion);
             Assert.AreEqual(2,game.State.Zones);
             Assert.AreEqual(2,game.State.best);
             Assert.True(game.MeetSora());

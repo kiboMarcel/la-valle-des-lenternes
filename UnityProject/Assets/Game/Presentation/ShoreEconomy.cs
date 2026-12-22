@@ -22,7 +22,7 @@ namespace Valley.Presentation
         void RestoreSession()
         {
             var state=session.State;
-            Map.Zones=state.Zones;
+            Map.Sync(state);
             Map.Restore(state.x,state.y);
             Scale=state.zoom;
             Mode(state.village);
@@ -51,16 +51,18 @@ namespace Valley.Presentation
 
         void OnApplicationPause(bool paused)
         {
+            suspended=paused;
             if(paused && session!=null)
             {
                 if(session.Round!=null) LeaveFishing();
                 if(session.Board!=null) ClosePuzzle();
                 SaveLocation();
+                session.FlushTime();
             }
         }
         void OnApplicationQuit()
         {
-            if(session!=null) SaveLocation();
+            if(session!=null) { SaveLocation(); session.FlushTime(); }
         }
 
         void ConfigureSheet(string id)
@@ -81,7 +83,7 @@ namespace Valley.Presentation
             }
             else if(id=="Sac") description.text=Amounts(state.stock)+"\nMaximum de 99 par ressource.";
             else if(id=="Pause")
-                description.text="La vallée   /   Prototype 04\nRévision "+state.revision;
+                description.text="La vallée   /   Prototype 05\nRévision "+state.revision;
             else if(id=="Ponton")
             {
                 if(DockBuilt) description.text="Le reflet argenté";

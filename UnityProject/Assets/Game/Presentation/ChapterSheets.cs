@@ -125,6 +125,7 @@ namespace Valley.Presentation
                         int choice=previewEnd;
                         previewEnd=0;
                         session.End(choice);
+                        Map.Sync(Story);
                         Show("La fête");
                     };
                     break;

@@ -30,8 +30,9 @@ namespace Valley.Application
         public readonly string Action;
         public readonly long Revision;
         public readonly string Building;
-        public Order(string action,long revision,string building="B01")
-        { Action=action; Revision=revision; Building=building; }
+        public readonly int Plot;
+        public Order(string action,long revision,string building="B01",int plot=-1)
+        { Action=action; Revision=revision; Building=building; Plot=plot; }
     }
 
     public sealed partial class GameSession
@@ -58,7 +59,7 @@ namespace Valley.Application
             Locked=result.Profile==null;
             CanArchive=result.CanArchive;
             Notice=result.Notice;
-            if(!Shore.Inside((State.x,State.y),State.Zones) || Shore.Building((State.x,State.y))!=0)
+            if(!Shore.Walkable(State,(State.x,State.y)))
             {
                 State.x=State.y=6;
                 Notice="Nao a été replacé sur la place.";
@@ -84,6 +85,7 @@ namespace Valley.Application
 
         void Commit(Profile next)
         {
+            unsaved=0;
             next.revision++;
             next.utc=DateTime.UtcNow.ToString("O");
             State=next;
@@ -93,7 +95,7 @@ namespace Valley.Application
 
         public void Checkpoint((int x,int y) cell,bool village,float zoom)
         {
-            if(Locked || Pending || !Shore.Inside(cell,State.Zones) || Shore.Building(cell)!=0) return;
+            if(Locked || Pending || !Shore.Walkable(State,cell)) return;
             if(State.x==cell.x && State.y==cell.y && State.village==village && State.zoom==zoom) return;
             var next=State.Copy();
             next.x=cell.x;
@@ -155,7 +157,7 @@ namespace Valley.Application
                 return false;
             }
             var next=State.Copy();
-            if(!Economy.Apply(next,order.Action,order.Building,State.Zones-1))
+            if(!Economy.Apply(next,order.Action,order.Building,State.Lanterns,order.Plot))
             {
                 Notice="Action indisponible";
                 return false;

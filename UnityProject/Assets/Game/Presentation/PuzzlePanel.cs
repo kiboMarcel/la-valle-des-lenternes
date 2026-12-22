@@ -141,7 +141,8 @@ namespace Valley.Presentation
                     var label=reeds[i].GetComponentInChildren<Text>();
                     label.text=sequence[i];
                     label.color=i<board.Progress?ink:cream;
-                    reeds[i].color=i<board.Progress?gold:i==board.Progress?new Color32(54,122,110,255):slate;
+                    reeds[i].color=i<board.Progress?(Story.life.Upgraded(2)?new Color32(246,169,184,255):gold):
+                        i==board.Progress?new Color32(54,122,110,255):slate;
                 }
                 puzzleInfo.text=string.Join(" · ",sequence)+"\n"+board.Progress+" / 5 brins tressés\n"+
                     (show?"Choisissez "+forms[board.Hint]:error==""?"Suivez l’ordre de gauche à droite.":error);

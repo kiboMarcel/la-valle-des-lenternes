@@ -25,14 +25,16 @@ namespace Valley.Infrastructure
             {
                 var p=JsonUtility.FromJson<Profile>(text);
                 if(p==null) return null;
-                future=p.schemaVersion>3 || p.contentVersion>1;
-                if(p.schemaVersion==1 || p.schemaVersion==2)
+                future=p.schemaVersion>4 || p.contentVersion>1;
+                if(p.schemaVersion>=1 && p.schemaVersion<=3)
                 {
                     // Vérifier la représentation exacte de P02 avant toute migration en mémoire.
                     string canonical=JsonUtility.ToJson(p);
-                    int boundary=canonical.IndexOf(p.schemaVersion==1?",\"examined\":":",\"sora\":",StringComparison.Ordinal);
+                    string marker=p.schemaVersion==1?",\"examined\":":p.schemaVersion==2?",\"sora\":":",\"life\":";
+                    int boundary=canonical.IndexOf(marker,StringComparison.Ordinal);
                     if(boundary<0 || canonical.Substring(0,boundary)+"}"!=text) return null;
-                    p.schemaVersion=3;
+                    p.schemaVersion=4;
+                    p.life=new VillageLife();
                     return p.Valid?p:null;
                 }
                 return p.Valid && JsonUtility.ToJson(p)==text ? p : null;

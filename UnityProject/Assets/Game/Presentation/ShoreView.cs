@@ -15,7 +15,7 @@ namespace Valley.Presentation
     {
         public readonly Shore Map=new Shore();
         public float Scale { get; private set; }=1.25f;
-        public bool Open => sheet!=null && sheet.gameObject.activeSelf;
+        public bool Open => sheet!=null && (sheet.gameObject.activeSelf || PanelOpen || gazing);
         public string Message => hint.text;
         public bool Village { get; private set; }
         public Vector2 Center { get; private set; }
@@ -132,6 +132,7 @@ namespace Valley.Presentation
             sheet.gameObject.SetActive(false);
             BuildQuestUI();
             BuildPuzzleUI();
+            BuildLifeUI();
             RestoreSession();
         }
 
@@ -187,6 +188,7 @@ namespace Valley.Presentation
         void Recenter() { Center=Actor; Refresh(); }
         void Mode(bool overhead)
         {
+            if(PanelOpen || gazing) return;
             if(session.Board!=null) { RequestExit(); return; }
             if(session.Round!=null) { AskLeave(overhead); return; }
             if(session.Locked || session.Pending) return;
@@ -207,10 +209,13 @@ namespace Valley.Presentation
 
         void Show(string id)
         {
+            if(PanelOpen && id!="Sauvegarde") return;
+            if(id=="Sauvegarde") HidePanel();
             if(session.Round!=null || session.Board!=null) return;
             if(id=="Sora") session.MeetSora();
             if(id=="Stèle") session.ReadStone();
             if(id=="Yui") session.MeetYui();
+            if(id=="Mina" && session.Discover("Mina")) id="Motif du ponton";
             if(id=="Lanterne" && !session.State.examined && !session.Locked && !session.Pending)
                 session.Examine();
             if(session.Locked || session.Pending) id="Sauvegarde";
@@ -220,10 +225,13 @@ namespace Valley.Presentation
             increment.transform.parent.gameObject.SetActive(id=="Pause");
             increment.text="Compteur : "+counter.Value;
             ConfigureSheet(id);
+            beamButton.gameObject.SetActive(id=="Ponton" && Story.lit && !Story.life.Has(3));
             Refresh();
         }
         public void Back()
         {
+            if(gazing) { ExitGaze(); return; }
+            if(PanelOpen) { HidePanel(); return; }
             if(session.Board!=null) { ClosePuzzle(); return; }
             if(session.Round!=null) { LeaveFishing(); return; }
             if(session.Locked || session.Pending) { Show("Sauvegarde"); return; }
@@ -257,6 +265,7 @@ namespace Valley.Presentation
         public void Visit(Point cell)
         {
             if(Open) return;
+            selectedCell=cell;
             if(Shore.Zone(cell)>Story.Zones)
             {
                 hint.text=Map.Plan(cell);
@@ -266,18 +275,21 @@ namespace Valley.Presentation
                 return;
             }
             int building=Shore.Building(cell);
+            int plot=Shore.Slot(cell);
+            if(plot>=0) cell=Shore.Plot(plot);
             var anchor=Shore.Anchor(building);
             if(building!=0) cell=anchor;
             Map.Sites.TryGetValue(cell,out string site);
             if(Village)
             {
-                if(site!=null) Show(site);
+                if(site!=null && !SideInteraction(site)) Show(site);
                 return;
             }
             progress=0;
             Actor=Project(Map.Position);
             var approach=site!=null && building==0;
-            var error=Map.Plan(building==0?cell:(anchor.x,anchor.y+2),approach);
+            var error=plot>=0?Map.Plan((Shore.Plot(plot).x,4)):
+                Map.Plan(building==0?cell:(anchor.x,anchor.y+2),approach);
             pending=error==""?site:null;
             hint.text=error!=""?error:site==null?"En chemin…":"En route vers "+site;
             if(Map.Path.Count==0) Arrive();
@@ -289,7 +301,7 @@ namespace Valley.Presentation
             if(pending!=null)
             {
                 hint.text=pending=="Tom"?Details["Tom"]:pending+" · Vous êtes arrivé.";
-                if(pending!="Tom") Show(pending);
+                if(pending!="Tom" && !SideInteraction(pending)) Show(pending);
             }
             else if(hint.text=="En chemin…") hint.text="Touchez un autre point de la rive.";
             pending=null;
@@ -331,6 +343,16 @@ namespace Valley.Presentation
             last=p;
             if(!end) return;
             held=false;
+            if(!multi && !dragging && sceneId==4 && stage<3)
+            {
+                var localTap=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale;
+                for(int j=0;j<3;j++)
+                {
+                    if(Vector2.Distance(localTap,new Vector2(j*158-158,j==1?211:83))>70) continue;
+                    LightFirefly(j);
+                    return;
+                }
+            }
             if(blocked||multi||dragging||OverHud(p)) return;
             var local=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale+Center;
             var cell=Shore.Cell(local.x,local.y);
@@ -349,6 +371,13 @@ namespace Valley.Presentation
         void Update()
         {
             if(!canvas) return;
+            PassTime(Time.deltaTime);
+            if(gazing)
+            {
+                if(backRequested || FingerTouch.activeTouches.Count>0 || Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)
+                { backRequested=false; ExitGaze(); }
+                return;
+            }
             TickFishing(Time.unscaledDeltaTime);
             AnimateRegions();
             if(zoomDue>0 && Time.unscaledTime>=zoomDue && !Open) SaveLocation();

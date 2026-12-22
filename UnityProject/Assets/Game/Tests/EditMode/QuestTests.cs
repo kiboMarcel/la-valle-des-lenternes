@@ -102,7 +102,7 @@ public class QuestTests
         game=new GameSession(store);
         Assert.False(game.Locked);
         Assert.True(game.State.dock);
-        Assert.AreEqual(3,game.State.schemaVersion);
+        Assert.AreEqual(4,game.State.schemaVersion);
         Assert.True(game.Examine());
         Assert.AreEqual(old,File.ReadAllText(store.Backup));
     }

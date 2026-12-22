@@ -1,0 +1,125 @@
+using NUnit.Framework;
+using Valley.Domain;
+using Valley.Application;
+using Valley.Infrastructure;
+using System.IO;
+
+public class VillageTests
+{
+    string root;
+    GameSession g;
+    FileStore store;
+    [SetUp] public void Setup()
+    {
+        root=Path.Combine(Path.GetTempPath(),"P05-"+System.Guid.NewGuid());
+        store=new FileStore(root);
+        g=new GameSession(store);
+    }
+    [TearDown] public void Remove()
+    {
+        if(Directory.Exists(root)) Directory.Delete(root,true);
+    }
+    void Buy(string id,int plot=-1)
+    {
+        var p=g.State;
+        if(System.Array.Exists(Economy.Missing(p,id),x=>x>0))
+            Assert.True(g.Execute(new Order("lot",p.revision,id,plot)),id);
+        var order=new Order(id,g.State.revision,id,plot);
+        Assert.True(g.Execute(order),id);
+        Assert.False(g.Execute(order));
+        Assert.True(g.State.Valid);
+    }
+
+    [Test] public void AllPurchases()
+    {
+        Assert.False(g.Execute(new Order("lot",0,"B04",0)));
+        Buy("B01"); g.Examine(); g.BeginFishing(); g.FinishFishing(true); g.Answer(2); g.Light();
+        Buy("B04",0); Buy("B05",1); Buy("U01");
+        Buy("B02"); g.MeetSora(); g.BeginPuzzle(2); g.FinishPuzzle(true); g.Hang();
+        Buy("B06",2); Buy("U02"); Buy("B03"); g.ReadStone();
+        g.BeginPuzzle(3); g.FinishPuzzle(true); g.MeetYui(); g.End(1); Buy("U03");
+        var before=g.State;
+        Assert.True(g.Exchange(0,2,before.revision));
+        Assert.False(g.Exchange(0,2,before.revision));
+        g=new GameSession(store);
+        CollectionAssert.AreEqual(new[]{6,5,4},g.State.life.plots);
+        CollectionAssert.AreEqual(before.stock,g.State.stock);
+        Assert.AreEqual(7,g.State.life.levels);
+        Assert.True(Shore.Accessible(g.State));
+        g.State.x=2; g.State.y=2;
+        Assert.False(Shore.Accessible(g.State));
+    }
+
+    [Test] public void TimeAndOffers()
+    {
+        g.Tick(1440);
+        Assert.AreEqual(480000,g.State.life.time);
+        g.Tick(14*86400,false);
+        Assert.AreEqual(480000,g.State.life.time);
+        CollectionAssert.AreEqual(new[]{6,3,0},g.State.stock);
+        var v=new VillageLife();
+        int seen=0,older=0,last=0;
+        for(int i=0;i<160;i++)
+        {
+            // Échantillonner les quatre phases malgré les huit minutes par essai.
+            v.time=(VillageLife.Starts[i%4]+1440000-240000)%1440000;
+            v.Advance(240000,3);
+            int id=v.offer;
+            Assert.AreNotEqual(0,id);
+            Assert.AreNotEqual(last,id);
+            Assert.AreNotEqual(older,id);
+            older=last; last=id;
+            v.Advance(240000,3);
+            Assert.AreEqual(id,v.offer);
+            v.Resolve(i>2);
+            if(i>2) seen|=1<<(id-1);
+            Assert.AreEqual(seen,v.cards);
+        }
+        Assert.AreEqual(255,seen);
+    }
+
+    [Test] public void RefusalAndPhaseChanges()
+    {
+        var life=new VillageLife();
+        life.Advance(240000,1);
+        Assert.AreEqual(2,life.offer);
+        life.Resolve(false);
+        life.time=480000;
+        life.Advance(240000,1);
+        Assert.AreEqual(0,life.offer);
+        life.time=840000;
+        life.Advance(240000,1);
+        Assert.AreEqual(3,life.offer);
+        life.Resolve(false);
+        life.Advance(240000,1);
+        Assert.AreEqual(4,life.offer);
+        life.Resolve(false);
+        life.time=480000;
+        life.Advance(240000,1);
+        Assert.AreEqual(2,life.offer);
+    }
+
+    [Test] public void TasksAndMigration()
+    {
+        var p=new Profile {schemaVersion=3,revision=10,dock=true,examined=true,memory=true,answer=1,
+            lit=true,workshop=true,sora=true,m2=true,l2=true,stone=true,m3=true,pavilion=true,yui=true,ending=2,scenery=1};
+        var json=UnityEngine.JsonUtility.ToJson(p);
+        Directory.CreateDirectory(root);
+        File.WriteAllText(store.Current,json.Substring(0,json.IndexOf(",\"life\":",System.StringComparison.Ordinal))+"}");
+        g=new GameSession(store);
+        Assert.False(g.Locked);
+        Assert.AreEqual(2,g.State.ending);
+        Assert.False(g.Discover("clairiere"));
+        g.SetPhase(3);
+        foreach(string id in new[]{"R1","R2","R3","beam","Mina","clairiere","statue2","statue3","fox1","fox3","invite"})
+        {
+            Assert.True(g.Discover(id),id);
+            Assert.False(g.Discover(id));
+        }
+        g.Tick(240);
+        var next=new GameSession(store);
+        Assert.AreEqual(63,next.State.life.Rewards);
+        Assert.AreNotEqual(0,next.State.life.offer);
+        Assert.AreEqual(g.State.life.offer,next.State.life.offer);
+    }
+}

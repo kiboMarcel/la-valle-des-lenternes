@@ -7,7 +7,7 @@ using static Valley.Presentation.ShoreView;
 namespace Valley.Presentation
 {
     // Décor provisoire, dans le même repère isométrique que les gestes.
-    public sealed class ShoreArt : MaskableGraphic
+    public sealed partial class ShoreArt : MaskableGraphic
     {
         public ShoreView View;
         VertexHelper mesh;
@@ -15,8 +15,14 @@ namespace Valley.Presentation
         const int Dark=0x233e42, Paper=0xffefd2, Wood=0x874a37, Sun=0xffbf63;
         void Vertex(V p,int rgb)
         {
-            mesh.AddVert((origin+p-View.Center)*View.Scale,
-                new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255),V.zero);
+            var tint=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+            if(rgb!=Sun && !bright)
+            {
+                tint.r=(byte)(tint.r*shade.x);
+                tint.g=(byte)(tint.g*shade.y);
+                tint.b=(byte)(tint.b*shade.z);
+            }
+            mesh.AddVert((origin+p-View.Center)*View.Scale,tint,V.zero);
         }
         void Quad(V a,V b,V c,V d,int color)
         {
@@ -204,6 +210,8 @@ namespace Valley.Presentation
             vh.Clear();
             if(!View) return;
             mesh=vh;
+            bright=false;
+            shade=Tints[View.LocalLight];
             origin=View.Center;
             var half=rectTransform.rect.size/(2*View.Scale);
             Box(-half.x,-half.y,half.x*2,half.y*2,0x337780);
@@ -251,6 +259,8 @@ namespace Valley.Presentation
             if(View.Lit)
             {
                 origin=Project((13,10));
+                if(View.Festival) DrawFox((22,26));
+                origin=Project((13,10));
                 Oval(0,14,26,13,0xd86932);
                 Oval(22,25,17,15,Paper);
                 Quad(new V(8,31),new V(8,49),new V(22,37),new V(36,48),Wood);
@@ -285,11 +295,12 @@ namespace Valley.Presentation
                             case "Tom": Cat(); break;
                             case "Mina": Person(false); break;
                             case "Lanterne": Lantern(View.Lit); break;
-                            case "Parcelle": Tile(50,0,0x9e875f); Tile(43,0,0xd5b578); break;
+                            case "Parcelle": DrawPlot(Shore.Slot((x,y))); break;
+                            case "Place": Tile(49,0,0x9e875f); Tile(42,0,0xf4d8a5); break;
                             case "Bois flotté": for(int j=0;j<3;j++) Box(-24+j*4,j*8,39,7,Wood); break;
                             case "Pierres": Oval(0,7,22,15,0x627579); Oval(-7,13,12,8,0x9fae9f); break;
                             case "Roseaux": for(int j=-2;j<=2;j++) Box(j*7,0,5,44-j*j*5,0x557c4b); break;
-                            case "Ruban": Box(-13,0,26,10,0xd24f37); break;
+                            case "Ruban": if(!View.Life.Has(0)) Box(-13,0,26,10,0xd24f37); break;
                         }
                     }
                     else if((y==0||x==0||y==15||x==15||y==4||y==13) && y!=8 && x!=6 && (x+y*7)%3!=0)
@@ -304,7 +315,8 @@ namespace Valley.Presentation
                     drawn=true;
                 }
             }
-            if(View.Lit)
+            VillageDetails();
+            if(View.Lit && !View.Gazing && View.SceneId==0)
             {
                 origin=Project(View.NextGoal().cell);
                 Oval(0,114,16,16,Dark); Box(-2,112,4,12,Sun); Box(-2,105,4,4,Sun);
@@ -334,6 +346,7 @@ namespace Valley.Presentation
                     Box(-9,-23,18,5,Wood);
                 }
             }
+            DrawEncounter();
         }
     }
 }

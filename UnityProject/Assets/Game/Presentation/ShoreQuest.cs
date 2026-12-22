@@ -81,6 +81,8 @@ namespace Valley.Presentation
                 secondary=()=>StartFishing(true);
                 close.text="Retour";
             }
+            else if(id=="Motif du ponton")
+                description.text="Mina grave la poutre. Un motif de vagues décore désormais le ponton.";
             else if(id=="Pause")
             {
                 option=Story.calm?"Mode calme activé":"Activer le mode calme";
@@ -141,6 +143,8 @@ namespace Valley.Presentation
                     (Story.ending!=0?"Fin choisie : "+SceneName(Story.ending)+"\n":"")+Objective;
                 verb="Me montrer";
                 primary=()=>{ Back(); Guide(); };
+                option="Quêtes et souvenirs";
+                secondary=()=>{ Back(); Memories(); };
             }
             second.gameObject.SetActive(secondary!=null);
             second.GetComponentInChildren<Text>().text=option??"";
@@ -200,7 +204,7 @@ namespace Valley.Presentation
             var f=session.Round;
             if(f==null) return;
             if(!quitPrompt) f.Advance(dt);
-            ring.Set(f,Story.memory);
+            ring.Set(f,Story.memory,Story.life.Upgraded(1));
             string signal=quitPrompt?"Quitter sans valider la pêche ?":f.Used?"Attendez le prochain cercle…":
                 f.Ready?"Maintenant !":"Touchez quand les cercles se rejoignent";
             if(prompt.text!=signal) prompt.text=signal;

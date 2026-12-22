@@ -4,7 +4,7 @@ using Point = System.ValueTuple<int,int>;
 
 namespace Valley.Domain
 {
-    public sealed class Shore
+    public sealed partial class Shore
     {
         public int Zones=1;
         public (int x,int y) Position { get; private set; } = (6,8);
@@ -22,7 +22,8 @@ namespace Valley.Domain
             [(2,2)]="Parcelle",[(7,2)]="Parcelle",[(11,2)]="Parcelle",[(3,5)]="Ruban",
             [(18,8)]="Sora",[(22,7)]="Atelier",[(26,8)]="Carillon",[(24,4)]="Clairière",
             [(20,5)]="Ruban",[(29,6)]="Statue",[(24,19)]="Yui",[(24,21)]="Stèle",
-            [(26,24)]="Pavillon",[(24,27)]="Sanctuaire",[(20,22)]="Ruban",[(28,25)]="Statue"
+            [(26,24)]="Pavillon",[(24,27)]="Sanctuaire",[(20,22)]="Ruban",[(28,25)]="Statue",
+            [(6,6)]="Place"
         };
         public static Point Cell(float u,float v) =>
             ((int)Math.Round(u/128-v/64),(int)Math.Round(-u/128-v/64));

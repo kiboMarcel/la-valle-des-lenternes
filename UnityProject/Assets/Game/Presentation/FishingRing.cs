@@ -7,9 +7,10 @@ namespace Valley.Presentation
     public sealed class FishingRing : MaskableGraphic
     {
         float radius;
-        bool ready,replay;
-        public void Set(Fishing fish,bool variant)
+        bool ready,replay,decorated;
+        public void Set(Fishing fish,bool variant,bool upgraded)
         {
+            decorated=upgraded;
             float t=(float)fish.Phase;
             radius=t<2?Mathf.Lerp(290,118,t/2):t<=3.5f?118:Mathf.Lerp(118,12,(t-3.5f)*2);
             ready=fish.Ready;
@@ -46,6 +47,7 @@ namespace Valley.Presentation
             Ring(35,35,ivory);
             Ring(22,22,new Color32(201,75,48,255),59);
             Ring(7,7,shine,86);
+            if(decorated) Ring(14,6,shine,59);
         }
     }
 }
