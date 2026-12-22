@@ -174,11 +174,6 @@ namespace Valley.Presentation
                 DrawFox((13,10));
                 if(View.Festival) DrawFox((22,26));
             }
-            foreach(var point in View.Map.Path)
-            {
-                origin=Project(point);
-                Oval(0,0,8,5,Dark); Oval(0,1,5,3,Sun);
-            }
             for(int sum=0;sum<=62;sum++)
             {
                 for(int x=0;x<32;x++)
@@ -215,8 +210,6 @@ namespace Valley.Presentation
             }
             VillageDetails();
             origin=View.Actor;
-            if(View.Map.Sites.ContainsKey(View.Map.Position) && View.Map.Path.Count==0)
-                origin+=new V(-36,-34);
             DrawNao();
             if(View.Lit && !View.Gazing && View.SceneId==0)
             {

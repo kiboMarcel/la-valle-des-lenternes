@@ -11,6 +11,45 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 public class ShorePlayTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator FollowAndResume()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var v=Object.FindFirstObjectByType<ShoreView>();
+        void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
+        var initial=v.Actor;
+        v.Steer(new Vector2(65,0));
+        v.Advance(.08f);
+        Assert.True(v.Running);
+        Assert.Greater(v.Center.x,initial.x);
+        Assert.Less(v.Center.x,v.Actor.x,"La caméra doit amortir le mouvement");
+        var reached=v.Actor;
+        Click("Village");
+        v.Drag(new Vector2(200,80));
+        Click("Incarner");
+        Click("Guide");
+        Assert.AreEqual(reached,v.Actor);
+        v.Steer(new Vector2(65,0));
+        v.Advance(.1f);
+        Assert.AreEqual(reached.x+25.6f,v.Actor.x,.01f);
+        v.Steer(Vector2.zero);
+        Assert.False(v.Moving);
+        v.Steer(new Vector2(20,0));
+        v.Advance(.02f);
+        Assert.True(v.Moving);
+        Assert.False(v.Running);
+        v.Steer(Vector2.zero);
+        var store=new Valley.Infrastructure.FileStore(root);
+        var p=store.Load().Profile;
+        Assert.AreEqual(v.Map.Position,(p.x,p.y));
+        v.SendMessage("OnApplicationPause",true);
+        v.SendMessage("OnApplicationPause",false);
+        CollectionAssert.AreEqual(p.stock,store.Load().Profile.stock);
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        Assert.AreEqual(ShoreView.Project((p.x,p.y)),Object.FindFirstObjectByType<ShoreView>().Actor);
+    }
+
     [UnityTest]
     public IEnumerator PinchDoesNotMoveNao()
     {

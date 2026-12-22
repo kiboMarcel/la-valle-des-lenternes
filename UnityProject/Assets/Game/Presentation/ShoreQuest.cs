@@ -29,8 +29,13 @@ namespace Valley.Presentation
         {
             if(Open) return;
             var target=Lit?NextGoal().cell:!Story.examined?(8,8):!DockBuilt||!Story.memory?(12,8):Reply==0?(9,8):(8,8);
-            Center=Project(target);
-            hint.text=Objective;
+            var delta=Project(target)-Actor;
+            string arrow=(Mathf.Abs(delta.x)>16?(delta.x>0?"→":"←"):"")+
+                (Mathf.Abs(delta.y)>16?(delta.y>0?"↑":"↓"):"");
+            following=false;
+            previewUntil=Village?0:Time.unscaledTime+3;
+            Center=Bound(Project(target));
+            hint.text=arrow+" "+Objective;
             Refresh();
         }
 

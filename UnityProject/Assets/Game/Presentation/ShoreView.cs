@@ -188,7 +188,24 @@ namespace Valley.Presentation
 #endif
         }
         void Refresh() => art.SetVerticesDirty();
-        void Recenter() { Center=Actor; Refresh(); }
+        float previewUntil,checkpointElapsed;
+        bool following;
+        public Vector2 Motion {get; private set;}
+        public bool Moving=>Motion.sqrMagnitude>.0001f;
+        public bool Running=>Motion.sqrMagnitude>=128*128-.1f;
+
+        Vector2 Bound(Vector2 point)
+        {
+            var half=safe.rect.size/(2*Scale);
+            // Garder au moins un quart du champ sur les bornes des zones ouvertes.
+            float padX=Mathf.Min(half.x*.5f,256);
+            float padY=Mathf.Min(half.y*.5f,256);
+            float right=Story.Zones==1?960:1984;
+            float bottom=Story.Zones==1?-960:Story.Zones==2?-1472:-1984;
+            return new Vector2(Mathf.Clamp(point.x,-960-padX,right+padX),
+                Mathf.Clamp(point.y,bottom-padY,padY));
+        }
+        void Recenter() { following=false; previewUntil=0; Center=Actor; Refresh(); }
         void Mode(bool overhead)
         {
             if(PanelOpen || gazing) return;
@@ -257,13 +274,15 @@ namespace Valley.Presentation
         {
             if(!Village||Open) return;
             var c=Center-delta/Scale;
-            Center=new Vector2(Mathf.Clamp(c.x,-960,Lit?1984:960),Mathf.Clamp(c.y,-960-512*(Story.Zones-1),0));
+            previewUntil=0;
+            Center=Bound(c);
             Refresh();
         }
         public void Zoom(float scale)
         {
             if(Open) return;
             Scale=Mathf.Clamp(scale,.75f,1.6f);
+            Center=Bound(Center);
             zoomDue=Time.unscaledTime+.4f;
             Refresh();
         }
@@ -305,15 +324,46 @@ namespace Valley.Presentation
             var next=new Vector2((float)speed.u,(float)speed.v);
             bool stopped=next==Vector2.zero && steering!=Vector2.zero;
             steering=next;
-            if(stopped) SaveLocation();
+            if(stopped)
+            {
+                Motion=Vector2.zero;
+                checkpointElapsed=0;
+                SaveLocation();
+                Refresh();
+            }
         }
 
         public void Advance(float dt)
         {
-            if(Open||Village||suspended||steering==Vector2.zero) return;
-            Map.Move(steering.x,steering.y,dt);
-            Actor=ProjectedPosition;
-            Recenter();
+            if(Open||Village||suspended||unfocused||dt<=0) return;
+            if(steering!=Vector2.zero)
+            {
+                if(previewUntil>0) hint.text=Objective;
+                previewUntil=0;
+                following=true;
+                var previous=Actor;
+                Map.Move(steering.x,steering.y,dt);
+                Actor=ProjectedPosition;
+                bool wasMoving=Moving;
+                Motion=(Actor-previous)/dt;
+                if(Moving) checkpointElapsed+=dt;
+                if(checkpointElapsed>=3 || wasMoving&&!Moving)
+                {
+                    checkpointElapsed=0;
+                    SaveLocation();
+                }
+                if(Moving||wasMoving) Refresh();
+            }
+            if(previewUntil>0 && Time.unscaledTime>=previewUntil)
+            {
+                previewUntil=0;
+                following=true;
+                hint.text=Objective;
+            }
+            if(!following) return;
+            Center=Bound(Vector2.Lerp(Center,Actor,1-Mathf.Exp(-dt/.12f)));
+            if((Center-Actor).sqrMagnitude<.01f) Recenter();
+            else Refresh();
         }
 
         void TapWorld(Vector2 p)
@@ -348,7 +398,6 @@ namespace Valley.Presentation
             if(!canvas) return;
             PassTime(Time.deltaTime);
             PollFile();
-            if(!Open) art.AnimateActor();
             if(gazing)
             {
                 if(backRequested || FingerTouch.activeTouches.Count>0 || Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -367,6 +416,7 @@ namespace Valley.Presentation
             }
             ReadContacts();
             Advance(Time.deltaTime);
+            if(!Open) art.AnimateActor();
         }
     }
 }

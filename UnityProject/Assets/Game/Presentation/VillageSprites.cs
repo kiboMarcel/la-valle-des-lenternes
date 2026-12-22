@@ -41,20 +41,20 @@ namespace Valley.Presentation
         public void AnimateActor()
         {
             if(!View) return;
-            bool walking=View.Map.Path.Count>0;
+            bool walking=View.Moving;
             if(walking)
             {
-                var direction=ShoreView.Project(View.Map.Path.Peek())-ShoreView.Project(View.Map.Position);
-                facingLeft=direction.x<0;
-                facingAway=direction.y>0;
+                var direction=View.Motion;
+                if(Mathf.Abs(direction.x)>.01f) facingLeft=direction.x<0;
+                if(Mathf.Abs(direction.y)>.01f) facingAway=direction.y>0;
             }
-            int next=walking?(int)(Time.time*12)%6:(int)(Time.time*2)%4;
+            int next=walking?(int)(Time.time*(View.Running?16:10))%6:(int)(Time.time*2)%4;
             if(next!=pose) { pose=next; SetVerticesDirty(); }
         }
 
         void DrawNao()
         {
-            bool walking=View.Map.Path.Count>0;
+            bool walking=View.Moving;
             int row=(walking?0:2)+(facingAway?1:0);
             float x=(193+236*pose)/1536f;
             float top=row*.25f;

@@ -55,7 +55,7 @@ namespace Valley.Presentation
         public void PassTime(double seconds)
         {
             if(session==null) return;
-            bool active=!Open && !suspended && Map.Path.Count==0 && !session.Pending;
+            bool active=!Open && !suspended && !Moving && !session.Pending;
             session.Tick(seconds,!Open && !suspended);
             if(session.Pending && currentSheet!="Sauvegarde") Show("Sauvegarde");
             int m=DayTime/1000;
