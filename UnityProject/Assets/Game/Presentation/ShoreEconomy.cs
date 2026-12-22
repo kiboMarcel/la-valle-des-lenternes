@@ -22,12 +22,18 @@ namespace Valley.Presentation
         void RestoreSession()
         {
             var state=session.State;
+            Map.Zones=state.Zones;
             Map.Restore(state.x,state.y);
             Scale=state.zoom;
             Mode(state.village);
             stockLabel.text=Amounts(state.stock);
             hint.text=session.Notice!=""?session.Notice:Objective;
             if(session.Locked || session.Pending) Show("Sauvegarde");
+            else if(state.activePuzzle!=0)
+            {
+                session.CancelPuzzle();
+                Show(state.activePuzzle==2?"Atelier":"Pavillon");
+            }
             else if(state.fishing)
             {
                 session.CancelFishing();
@@ -48,6 +54,7 @@ namespace Valley.Presentation
             if(paused && session!=null)
             {
                 if(session.Round!=null) LeaveFishing();
+                if(session.Board!=null) ClosePuzzle();
                 SaveLocation();
             }
         }
@@ -74,7 +81,7 @@ namespace Valley.Presentation
             }
             else if(id=="Sac") description.text=Amounts(state.stock)+"\nMaximum de 99 par ressource.";
             else if(id=="Pause")
-                description.text="La rive   /   Prototype 03\nRévision "+state.revision;
+                description.text="La vallée   /   Prototype 04\nRévision "+state.revision;
             else if(id=="Ponton")
             {
                 if(DockBuilt) description.text="Le reflet argenté";
@@ -132,6 +139,11 @@ namespace Valley.Presentation
             bool accepted=session.Execute(cmd);
             stockLabel.text=Amounts(session.State.stock);
             if(session.Pending) { Show("Sauvegarde"); return; }
+            if(accepted && cmd.Building!="B01")
+            {
+                Show(cmd.Building=="B02"?"Atelier":"Pavillon");
+                return;
+            }
             Back();
             if(!accepted) { hint.text=session.Notice; return; }
             int i=System.Array.IndexOf(Catalog.Resources,cmd.Action);

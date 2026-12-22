@@ -1,6 +1,6 @@
 # La Vallée des lanternes
 
-La première quête est dans UnityProject/. Voir [P03](specs/P03.md) pour la compilation et les essais. Les fiches [P02](specs/P02.md), [P01](specs/P01.md) et [P00](specs/P00.md) conservent les résultats des lots précédents.
+Le prototype des trois chapitres est dans UnityProject/. Voir [P04](specs/P04.md) pour la compilation et les essais. Les fiches [P03](specs/P03.md), [P02](specs/P02.md), [P01](specs/P01.md) et [P00](specs/P00.md) conservent les résultats précédents.
 
 1. Ouvrir le dossier qui contient AGENTS.md dans VS Code et Codex.
 2. Lire SPEC.md, notamment le contrat et la recette.

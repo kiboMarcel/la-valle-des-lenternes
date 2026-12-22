@@ -80,15 +80,15 @@ namespace Valley.Presentation
             Oval(0,73,15,15,Dark);
             Box(-2,71,4,11,Sun); Box(-2,64,4,4,Sun);
         }
-        void Lantern()
+        void Lantern(bool lit)
         {
-            if(View.Lit)
+            if(lit)
             {
                 Oval(0,43,40,40,0xffce69);
                 Oval(0,44,30,32,0xffeb9d);
             }
             Box(-15,0,30,8,Dark); Box(-5,7,10,43,Wood);
-            Box(-14,34,28,29,Dark); Box(-10,38,20,21,View.Lit?Paper:0xb99877);
+            Box(-14,34,28,29,Dark); Box(-10,38,20,21,lit?Paper:0xb99877);
             Box(-2,37,4,23,Dark);
             Quad(new V(-21,62),new V(-3,75),new V(3,75),new V(21,62),Dark);
             Box(-21,60,42,4,Wood);
@@ -115,6 +115,88 @@ namespace Valley.Presentation
                 float y=x==0?-54:0;
                 Box(x-7,y,14,39,Wood); Oval(x,y+39,8,4,Sun);
             }
+        }
+
+        void Building(int n)
+        {
+            Tile(116,-4,0x75574b);
+            Tile(105,0,0xdba66b);
+            bool built=View.Built(n);
+            int timber=built?Wood:0x736a61;
+            Box(-51,0,10,74,timber); Box(41,0,10,74,timber);
+            if(!built && !View.Preview(n))
+            {
+                Quad(new V(-50,53),new V(-46,64),new V(62,10),new V(57,1),timber);
+                return;
+            }
+            Box(-40,5,80,70,built?Paper:0xbbd6b6);
+            Box(-14,5,28,56,timber);
+            for(int i=0;i<2;i++)
+            {
+                float y=65+i*31,w=85-i*22;
+                Quad(new V(-w,y),new V(-18,y+40),new V(18,y+40),new V(w,y),n==2?0x285450:0x463c55);
+                Box(-w,y,2*w,6,built?Sun:Paper);
+            }
+            Box(-4,130,8,20,Wood);
+            Oval(0,152,9,9,Sun);
+        }
+
+        void RegionObject(int x,int y,int z)
+        {
+            if((x,y)==(23,8) || (x,y)==(27,25))
+            {
+                origin+=new V(0,32);
+                Building(z);
+            }
+            else if((x,y)==(18,8) || (x,y)==(24,19))
+            {
+                Person(false);
+                Box(-15,12,30,22,z==2?0x367361:0x745186);
+                Box(-22,57,44,7,z==2?Sun:Paper);
+            }
+            else if((x,y)==(26,8) || (x,y)==(24,27))
+                Lantern(z==2?View.Map.Zones==3:View.Festival);
+            else if((x,y)==(24,21) || (x,y)==(29,6) || (x,y)==(28,25))
+            {
+                Box(-30,-4,60,12,Dark); Box(-19,8,38,63,0x536372);
+                Box(-14,65,28,10,Paper);
+                for(int j=0;j<3;j++) Box(-8,22+12*j,16,4,Paper);
+            }
+            else if((x,y)==(24,15))
+            {
+                Box(-35,0,9,80,Wood); Box(26,0,9,80,Wood); Box(-46,72,92,10,Wood);
+            }
+            else if(Shore.Building((x,y))==0 && x!=24 && y!=8 && HasTrees(x,y))
+            {
+                if(z==2)
+                {
+                    for(int k=-1;k<=1;k++)
+                    {
+                        int h=92+k*18;
+                        Box(k*17,0,7,h,0x386047);
+                        for(int j=1;j<4;j++) Box(k*17-1,j*21,9,3,0xb7c784);
+                        Oval(k*22,h,17,7,0x42775e);
+                        Oval(k*18+8,h-17,14,5,0x60965d);
+                    }
+                }
+                else if(View.Scenery==2)
+                {
+                    Box(-5,0,10,64,Wood);
+                    Oval(0,68,47,26,0xd26a88); Oval(-20,85,30,20,0xffb8bc);
+                    Oval(12,90,31,23,0xffd7d4);
+                }
+                else Tree(x+y);
+            }
+        }
+
+        bool HasTrees(int x,int y)
+        {
+            if(((x*31+y*13+x*y*7+x*x*3)%23)>=5) return false;
+            for(int i=0;i<=2;i++)
+            {
+                if(View.Map.Sites.ContainsKey((x-i,y-i)) || Shore.Building((x-i,y-i))!=0) return false;
+            }
+            return Mathf.Abs(origin.x-View.Actor.x)>65 || origin.y>View.Actor.y || origin.y<View.Actor.y-160;
         }
 
         protected override void OnPopulateMesh(VertexHelper vh)
@@ -148,17 +230,26 @@ namespace Valley.Presentation
                     Box(12,-8,5,5,trail?0xf5d9a6:hash%2==0?Paper:0x94b36c);
                 }
             }
+            for(int z=2;z<=View.Map.Zones;z++)
+            {
+                int y0=z==2?0:16;
+                origin=Project((23,y0+8))+new V(64,0);
+                Tile(1026,-19,0x304f52);
+                Tile(1024,0,0xe0c699);
+                for(int x=16;x<32;x++)
+                for(int y=y0;y<y0+16;y++)
+                {
+                    origin=Project((x,y));
+                    if(Mathf.Abs(origin.x-View.Center.x)>half.x+110) continue;
+                    bool path=x==24 || y==8 || z==3 && y==26;
+                    Tile(64.4f,0,path?0xebcd95:z==2?((x+y)%2==0?0x88b58b:0x91bf8c):
+                        ((x+y)%2==0?0xa0acb2:0xb4bcb7));
+                    if((x==16&&y!=8)||(y==16&&x!=24))
+                        Tile(58,0,0x577071);
+                }
+            }
             if(View.Lit)
             {
-                origin=Project((15,8));
-                for(int i=0;i<5;i++)
-                {
-                    Box(38+i*20,-20-i*10,23,9,Sun);
-                    Oval(105+i*28,-67-i*14,7,4,Paper);
-                }
-                origin+=new V(74,-33);
-                Person(false);
-                Box(-21,53,42,7,0x549061);
                 origin=Project((13,10));
                 Oval(0,14,26,13,0xd86932);
                 Oval(22,25,17,15,Paper);
@@ -172,13 +263,15 @@ namespace Valley.Presentation
                 Oval(0,0,8,5,Dark); Oval(0,1,5,3,Sun);
             }
             bool drawn=false;
-            for(int sum=0;sum<=30;sum++)
+            for(int sum=0;sum<=62;sum++)
             {
-                for(int x=0;x<16;x++)
+                for(int x=0;x<32;x++)
                 {
                     int y=sum-x;
-                    if(y<0||y>15) continue;
+                    if(!Shore.Inside((x,y),View.Map.Zones)) continue;
                     origin=Project((x,y));
+                    if(Mathf.Abs(origin.x-View.Center.x)>half.x+150 || Mathf.Abs(origin.y-View.Center.y)>half.y+160) continue;
+                    if(x>=16) { RegionObject(x,y,y<16?2:3); continue; }
                     if((x,y)==(13,9)) { origin=Project((12,8))+new V(0,-32); Deck(); }
                     else if((x,y)==(15,8))
                     {
@@ -191,7 +284,7 @@ namespace Valley.Presentation
                         {
                             case "Tom": Cat(); break;
                             case "Mina": Person(false); break;
-                            case "Lanterne": Lantern(); break;
+                            case "Lanterne": Lantern(View.Lit); break;
                             case "Parcelle": Tile(50,0,0x9e875f); Tile(43,0,0xd5b578); break;
                             case "Bois flotté": for(int j=0;j<3;j++) Box(-24+j*4,j*8,39,7,Wood); break;
                             case "Pierres": Oval(0,7,22,15,0x627579); Oval(-7,13,12,8,0x9fae9f); break;
@@ -209,6 +302,36 @@ namespace Valley.Presentation
                         origin+=new V(-36,-34);
                     Person(true);
                     drawn=true;
+                }
+            }
+            if(View.Lit)
+            {
+                origin=Project(View.NextGoal().cell);
+                Oval(0,114,16,16,Dark); Box(-2,112,4,12,Sun); Box(-2,105,4,4,Sun);
+            }
+            float time=Time.unscaledTime;
+            if(View.Map.Zones==3 && !View.Festival)
+            {
+                origin=View.Center;
+                for(int i=0;i<65;i++)
+                    Box(i*137%(half.x*2)-half.x,half.y-(time*380+i*71)%(half.y*2),1.5f,13,0xd8e8df);
+            }
+            if(View.Scenery==1)
+            {
+                for(int i=0;i<14;i++)
+                {
+                    float dx=(time*36+i*89)%1180-590;
+                    origin=Project((24,27))+new V(dx,-425+Mathf.Abs(dx-192)*.5f);
+                    Oval(0,-8,18,6,0x235668); Box(-10,0,20,29,Sun); Box(-7,6,14,19,Paper);
+                }
+            }
+            if(View.Festival)
+            {
+                for(int i=0;i<8;i++)
+                {
+                    origin=Project((24,27))+new V(i*78-270,156+Mathf.Sin(i+time)*10);
+                    Oval(0,0,15,20,i%2==0?Sun:0xff7f57);
+                    Box(-9,-23,18,5,Wood);
                 }
             }
         }

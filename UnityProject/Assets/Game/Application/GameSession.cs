@@ -29,10 +29,12 @@ namespace Valley.Application
         public readonly string Id=Guid.NewGuid().ToString("N");
         public readonly string Action;
         public readonly long Revision;
-        public Order(string action,long revision) { Action=action; Revision=revision; }
+        public readonly string Building;
+        public Order(string action,long revision,string building="B01")
+        { Action=action; Revision=revision; Building=building; }
     }
 
-    public sealed class GameSession
+    public sealed partial class GameSession
     {
         readonly ISaveStore store;
         public Profile State { get; private set; }
@@ -56,7 +58,7 @@ namespace Valley.Application
             Locked=result.Profile==null;
             CanArchive=result.CanArchive;
             Notice=result.Notice;
-            if(!Shore.Inside((State.x,State.y)) || Shore.Dock((State.x,State.y)))
+            if(!Shore.Inside((State.x,State.y),State.Zones) || Shore.Building((State.x,State.y))!=0)
             {
                 State.x=State.y=6;
                 Notice="Nao a été replacé sur la place.";
@@ -91,7 +93,7 @@ namespace Valley.Application
 
         public void Checkpoint((int x,int y) cell,bool village,float zoom)
         {
-            if(Locked || Pending || !Shore.Inside(cell) || Shore.Dock(cell)) return;
+            if(Locked || Pending || !Shore.Inside(cell,State.Zones) || Shore.Building(cell)!=0) return;
             if(State.x==cell.x && State.y==cell.y && State.village==village && State.zoom==zoom) return;
             var next=State.Copy();
             next.x=cell.x;
@@ -153,7 +155,7 @@ namespace Valley.Application
                 return false;
             }
             var next=State.Copy();
-            if(!Economy.Apply(next,order.Action,"B01",0))
+            if(!Economy.Apply(next,order.Action,order.Building,State.Zones-1))
             {
                 Notice="Action indisponible";
                 return false;

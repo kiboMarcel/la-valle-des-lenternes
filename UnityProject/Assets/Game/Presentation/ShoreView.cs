@@ -131,6 +131,7 @@ namespace Valley.Presentation
             });
             sheet.gameObject.SetActive(false);
             BuildQuestUI();
+            BuildPuzzleUI();
             RestoreSession();
         }
 
@@ -186,6 +187,7 @@ namespace Valley.Presentation
         void Recenter() { Center=Actor; Refresh(); }
         void Mode(bool overhead)
         {
+            if(session.Board!=null) { RequestExit(); return; }
             if(session.Round!=null) { AskLeave(overhead); return; }
             if(session.Locked || session.Pending) return;
             Village=overhead;
@@ -205,7 +207,10 @@ namespace Valley.Presentation
 
         void Show(string id)
         {
-            if(session.Round!=null) return;
+            if(session.Round!=null || session.Board!=null) return;
+            if(id=="Sora") session.MeetSora();
+            if(id=="Stèle") session.ReadStone();
+            if(id=="Yui") session.MeetYui();
             if(id=="Lanterne" && !session.State.examined && !session.Locked && !session.Pending)
                 session.Examine();
             if(session.Locked || session.Pending) id="Sauvegarde";
@@ -219,11 +224,14 @@ namespace Valley.Presentation
         }
         public void Back()
         {
+            if(session.Board!=null) { ClosePuzzle(); return; }
             if(session.Round!=null) { LeaveFishing(); return; }
             if(session.Locked || session.Pending) { Show("Sauvegarde"); return; }
             if(Open)
             {
                 sheet.gameObject.SetActive(false);
+                previewEnd=0;
+                hint.text=Objective;
                 if(preview && !Village) Recenter();
                 if(currentSheet=="Lanterne" || currentSheet=="Mina" || currentSheet=="Mèche"
                     || currentSheet=="Souvenir" || currentSheet=="Haku") hint.text=Objective;
@@ -236,7 +244,7 @@ namespace Valley.Presentation
         {
             if(!Village||Open) return;
             var c=Center-delta/Scale;
-            Center=new Vector2(Mathf.Clamp(c.x,-960,960),Mathf.Clamp(c.y,-960,0));
+            Center=new Vector2(Mathf.Clamp(c.x,-960,Lit?1984:960),Mathf.Clamp(c.y,-960-512*(Story.Zones-1),0));
             Refresh();
         }
         public void Zoom(float scale)
@@ -249,31 +257,27 @@ namespace Valley.Presentation
         public void Visit(Point cell)
         {
             if(Open) return;
-            if(cell==(16,8) && Lit)
+            if(Shore.Zone(cell)>Story.Zones)
             {
-                if(Village) Show("Sora");
-                else
-                {
-                    progress=0;
-                    pending="Sora";
-                    Map.Plan((15,8));
-                    if(Map.Path.Count==0) Arrive();
-                }
+                hint.text=Map.Plan(cell);
+                pending=null;
+                Actor=Project(Map.Position);
+                Refresh();
                 return;
             }
-            if(Shore.Dock(cell)) cell=(12,8);
-            bool dock=Shore.Dock(cell);
-            Map.Sites.TryGetValue(dock?(12,8):cell,out string site);
+            int building=Shore.Building(cell);
+            var anchor=Shore.Anchor(building);
+            if(building!=0) cell=anchor;
+            Map.Sites.TryGetValue(cell,out string site);
             if(Village)
             {
                 if(site!=null) Show(site);
-                else if(cell==(16,8)) hint.text="Allumez la lanterne pour ouvrir les bambous.";
                 return;
             }
             progress=0;
             Actor=Project(Map.Position);
-            var approach=site!=null && !dock;
-            var error=Map.Plan(dock?(12,10):cell,approach);
+            var approach=site!=null && building==0;
+            var error=Map.Plan(building==0?cell:(anchor.x,anchor.y+2),approach);
             pending=error==""?site:null;
             hint.text=error!=""?error:site==null?"En chemin…":"En route vers "+site;
             if(Map.Path.Count==0) Arrive();
@@ -331,9 +335,11 @@ namespace Valley.Presentation
             var local=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale+Center;
             var cell=Shore.Cell(local.x,local.y);
             if(Vector2.Distance(local,Project((15,8))+Vector2.up*45)<43) cell=(16,8);
+            if(Vector2.Distance(local,Project((24,15))+Vector2.up*45)<43) cell=(24,16);
             float nearest=44;
             foreach(var entry in Map.Sites)
             {
+                if(!Shore.Inside(entry.Key,Map.Zones)) continue;
                 var d=Vector2.Distance(local,Project(entry.Key)+Vector2.up*24);
                 if(d<nearest) { nearest=d; cell=entry.Key; }
             }
@@ -344,6 +350,7 @@ namespace Valley.Presentation
         {
             if(!canvas) return;
             TickFishing(Time.unscaledDeltaTime);
+            AnimateRegions();
             if(zoomDue>0 && Time.unscaledTime>=zoomDue && !Open) SaveLocation();
             Fit();
             if(backRequested||(!nativeBack && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame))

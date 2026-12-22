@@ -19,7 +19,7 @@ namespace Valley.Presentation
         bool? switchTo;
         bool quitPrompt;
         float normalHeight;
-        string Objective=>Lit?"Chemin des bambous ouvert. Rejoignez Sora.":
+        string Objective=>Lit?NextGoal().message:
             !Story.examined?"Examinez la lanterne près de Tom.":
             !DockBuilt?"Réparez le ponton sur la rive.":
             !Story.memory?"Pêchez ou confiez la ligne à Mina.":
@@ -28,7 +28,7 @@ namespace Valley.Presentation
         void Guide()
         {
             if(Open) return;
-            var target=Lit?(15,8):!Story.examined?(8,8):!DockBuilt||!Story.memory?(12,8):Reply==0?(9,8):(8,8);
+            var target=Lit?NextGoal().cell:!Story.examined?(8,8):!DockBuilt||!Story.memory?(12,8):Reply==0?(9,8):(8,8);
             Center=Project(target);
             hint.text=Objective;
             Refresh();
@@ -111,6 +111,7 @@ namespace Valley.Presentation
                     primary=()=>{
                         if(session.Light())
                         {
+                            Map.Zones=Story.Zones;
                             Center=Project((10,8));
                             Show("Haku");
                         }
@@ -125,8 +126,7 @@ namespace Valley.Presentation
                 verb="Ouvrir le carnet";
                 primary=()=>Show("Carnet");
             }
-            else if(id=="Sora")
-                description.text="Au seuil des bambous, Sora salue Nao.\nLa suite du voyage viendra au prochain chapitre.";
+            else if(ChapterSheet(id,ref verb,ref option)) { }
             else if(id=="Souvenir")
             {
                 title.text="Écaille lumineuse";
@@ -134,10 +134,11 @@ namespace Valley.Presentation
             }
             else if(id=="Carnet")
             {
-                title.text="Le reflet";
-                description.text=(Lit?"Rive éclairée   ·   Premier nom : Haku\n":"")+
-                    (Story.memory?"Souvenir : écaille lumineuse\n":"")+
-                    (Reply!=0?"Mèche tressée par Mina\n":"")+Objective;
+                title.text=Story.ending!=0?"La fête":Story.l2?"La porte ouverte":Lit?"Le bruit du vent":"Le reflet";
+                description.text=(Lit?"Premier nom : Haku\n":"")+
+                    (Story.memory?"Écaille lumineuse":"")+(Story.m2?" · Carillon tressé":"")+
+                    (Story.m3?"\nFragment de ciel":"")+"\n"+
+                    (Story.ending!=0?"Fin choisie : "+SceneName(Story.ending)+"\n":"")+Objective;
                 verb="Me montrer";
                 primary=()=>{ Back(); Guide(); };
             }
