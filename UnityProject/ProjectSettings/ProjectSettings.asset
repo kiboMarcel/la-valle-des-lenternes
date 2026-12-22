@@ -170,7 +170,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.koffi.valleelanternes.testp05
+    Android: com.koffi.valleelanternes
     Standalone: "unity.Koffi.La Vall\xE9e des lanternes"
     VisionOS: 
     iPhone: 
