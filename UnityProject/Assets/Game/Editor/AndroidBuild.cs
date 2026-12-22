@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class AndroidBuild
 {
-    [MenuItem("Vallée/Créer APK de test P02")]
+    [MenuItem("Vallée/Créer APK de test P03")]
     public static void Build() => BuildApk(false);
 
     public static void BuildTestCopy() => BuildApk(true);
@@ -16,8 +16,8 @@ public static class AndroidBuild
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new BuildFailedException("Sélectionnez Android avant de lancer le build.");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-        PlayerSettings.bundleVersion = "0.2.0";
-        PlayerSettings.Android.bundleVersionCode = 3;
+        PlayerSettings.bundleVersion = "0.3.0";
+        PlayerSettings.Android.bundleVersionCode = 4;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.koffi.valleelanternes");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -27,15 +27,15 @@ public static class AndroidBuild
         try
         {
             if(isolated)
-                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId+".testp02");
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId+".testp03");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/Game/Scenes/Boot.unity", "Assets/Game/Scenes/World.unity" },
                 target = BuildTarget.Android,
-                locationPathName = isolated?"Build/Vallee-TestP02.apk":"Build/Vallee-P02.apk"
+                locationPathName = isolated?"Build/Vallee-TestP03.apk":"Build/Vallee-P03.apk"
             });
             if (report.summary.result != BuildResult.Succeeded)
-                throw new BuildFailedException("Échec de la création de l’APK P02.");
+                throw new BuildFailedException("Échec de la création de l’APK P03.");
         }
         finally { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId); }
     }

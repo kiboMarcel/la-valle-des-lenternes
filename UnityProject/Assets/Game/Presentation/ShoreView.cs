@@ -37,7 +37,6 @@ namespace Valley.Presentation
             ["Lanterne"]="La mèche a disparu. Le courant l’a emportée.",
             ["Mina"]="La charpentière examine les planches du ponton.",
             ["Parcelle"]="Terrain libre pour un futur bâtiment.",
-            ["Carnet"]="Le reflet\nRetrouver Tom près de la lanterne.",
             ["Pause"]="La rive   /   Prototype 02"
         };
 
@@ -107,7 +106,7 @@ namespace Valley.Presentation
             ButtonAt(safe,"Carnet","Carnet",145,103,244,()=>Show("Carnet"));
             ButtonAt(safe,"Sac","Sac",393,103,228,()=>Show("Sac"));
             ButtonAt(safe,"Recentrer","Recentrer",-336,266,342,Recenter);
-            ButtonAt(safe,"Guide","Où aller ?",0,266,304,()=>{ Center=Project((7,8)); hint.text="Tom attend juste à gauche de la lanterne."; Refresh(); });
+            ButtonAt(safe,"Guide","Où aller ?",0,266,304,Guide);
             ButtonAt(safe,"Moins","−",248,266,160,()=>Zoom(Scale-.15f));
             ButtonAt(safe,"Plus","+",427,266,160,()=>Zoom(Scale+.15f));
             sheet=Box(safe,"Fiche",0,390,1050,780,ink);
@@ -131,6 +130,7 @@ namespace Valley.Presentation
                 else Back();
             });
             sheet.gameObject.SetActive(false);
+            BuildQuestUI();
             RestoreSession();
         }
 
@@ -186,6 +186,7 @@ namespace Valley.Presentation
         void Recenter() { Center=Actor; Refresh(); }
         void Mode(bool overhead)
         {
+            if(session.Round!=null) { AskLeave(overhead); return; }
             if(session.Locked || session.Pending) return;
             Village=overhead;
             sheet.gameObject.SetActive(false);
@@ -197,13 +198,16 @@ namespace Valley.Presentation
             incarnate.color=Village?slate:gold;
             village.GetComponentInChildren<Text>().color=Village?ink:cream;
             incarnate.GetComponentInChildren<Text>().color=Village?cream:ink;
-            hint.text=Village?"Glissez sur la rive ou touchez un lieu.":"Touchez le sol pour déplacer Nao.";
+            hint.text=Objective;
             Recenter();
             SaveLocation();
         }
 
         void Show(string id)
         {
+            if(session.Round!=null) return;
+            if(id=="Lanterne" && !session.State.examined && !session.Locked && !session.Pending)
+                session.Examine();
             if(session.Locked || session.Pending) id="Sauvegarde";
             sheet.gameObject.SetActive(true);
             title.text=id;
@@ -215,11 +219,14 @@ namespace Valley.Presentation
         }
         public void Back()
         {
+            if(session.Round!=null) { LeaveFishing(); return; }
             if(session.Locked || session.Pending) { Show("Sauvegarde"); return; }
             if(Open)
             {
                 sheet.gameObject.SetActive(false);
                 if(preview && !Village) Recenter();
+                if(currentSheet=="Lanterne" || currentSheet=="Mina" || currentSheet=="Mèche"
+                    || currentSheet=="Souvenir" || currentSheet=="Haku") hint.text=Objective;
                 preview=false;
                 Refresh();
             }
@@ -242,6 +249,18 @@ namespace Valley.Presentation
         public void Visit(Point cell)
         {
             if(Open) return;
+            if(cell==(16,8) && Lit)
+            {
+                if(Village) Show("Sora");
+                else
+                {
+                    progress=0;
+                    pending="Sora";
+                    Map.Plan((15,8));
+                    if(Map.Path.Count==0) Arrive();
+                }
+                return;
+            }
             if(Shore.Dock(cell)) cell=(12,8);
             bool dock=Shore.Dock(cell);
             Map.Sites.TryGetValue(dock?(12,8):cell,out string site);
@@ -253,7 +272,8 @@ namespace Valley.Presentation
             }
             progress=0;
             Actor=Project(Map.Position);
-            var error=Map.Plan(dock?(12,10):cell,site!=null&&!dock);
+            var approach=site!=null && !dock;
+            var error=Map.Plan(dock?(12,10):cell,approach);
             pending=error==""?site:null;
             hint.text=error!=""?error:site==null?"En chemin…":"En route vers "+site;
             if(Map.Path.Count==0) Arrive();
@@ -323,12 +343,14 @@ namespace Valley.Presentation
         void Update()
         {
             if(!canvas) return;
+            TickFishing(Time.unscaledDeltaTime);
             if(zoomDue>0 && Time.unscaledTime>=zoomDue && !Open) SaveLocation();
             Fit();
             if(backRequested||(!nativeBack && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame))
             {
                 backRequested=false;
-                Back();
+                if(session.Round!=null && !quitPrompt) AskLeave(null);
+                else Back();
             }
             var touches=FingerTouch.activeTouches;
             if(touches.Count>=2)

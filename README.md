@@ -1,6 +1,6 @@
 # La Vallée des lanternes
 
-Le prototype de la rive est dans UnityProject/. Voir [P02](specs/P02.md) pour la compilation, le ponton et les sauvegardes. Historique des essais du [compteur](specs/P00.md) et des [déplacements](specs/P01.md).
+La première quête est dans UnityProject/. Voir [P03](specs/P03.md) pour la compilation et les essais. Les fiches [P02](specs/P02.md), [P01](specs/P01.md) et [P00](specs/P00.md) conservent les résultats des lots précédents.
 
 1. Ouvrir le dossier qui contient AGENTS.md dans VS Code et Codex.
 2. Lire SPEC.md, notamment le contrat et la recette.

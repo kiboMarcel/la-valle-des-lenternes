@@ -26,8 +26,13 @@ namespace Valley.Presentation
             Scale=state.zoom;
             Mode(state.village);
             stockLabel.text=Amounts(state.stock);
-            hint.text=session.Notice!=""?session.Notice:DockBuilt?"Le ponton est restauré.":"Touchez le ponton pour le réparer.";
+            hint.text=session.Notice!=""?session.Notice:Objective;
             if(session.Locked || session.Pending) Show("Sauvegarde");
+            else if(state.fishing)
+            {
+                session.CancelFishing();
+                Show("Ponton");
+            }
             Refresh();
         }
 
@@ -40,7 +45,11 @@ namespace Valley.Presentation
 
         void OnApplicationPause(bool paused)
         {
-            if(paused && session!=null) SaveLocation();
+            if(paused && session!=null)
+            {
+                if(session.Round!=null) LeaveFishing();
+                SaveLocation();
+            }
         }
         void OnApplicationQuit()
         {
@@ -65,10 +74,10 @@ namespace Valley.Presentation
             }
             else if(id=="Sac") description.text=Amounts(state.stock)+"\nMaximum de 99 par ressource.";
             else if(id=="Pause")
-                description.text="La rive   /   Prototype 02\nRévision "+state.revision;
+                description.text="La rive   /   Prototype 03\nRévision "+state.revision;
             else if(id=="Ponton")
             {
-                if(DockBuilt) description.text="Le ponton est restauré.\nLa pêche sera disponible à la prochaine étape.";
+                if(DockBuilt) description.text="Le reflet argenté";
                 else
                 {
                     var plan=Economy.Missing(state,"B01");
@@ -98,6 +107,7 @@ namespace Valley.Presentation
                     verb=Village?"Confier":"Ramasser";
                 }
             }
+            QuestSheet(id,ref verb);
             actionLabel.text=verb??"";
             action.gameObject.SetActive(verb!=null);
             if(session.Locked || session.Pending)
@@ -114,6 +124,7 @@ namespace Valley.Presentation
                 else Show("Sauvegarde");
                 return;
             }
+            if(primary!=null) { primary(); return; }
             if(order==null) return;
             var cmd=order;
             order=null;
@@ -125,7 +136,7 @@ namespace Valley.Presentation
             if(!accepted) { hint.text=session.Notice; return; }
             int i=System.Array.IndexOf(Catalog.Resources,cmd.Action);
             hint.text=i>=0?"Récolte   +"+(session.State.stock[i]-before.stock[i])+" "+cmd.Action:
-                cmd.Action=="lot"?"Stock prêt. Touchez le ponton pour réparer.":"Mina a restauré le ponton.";
+                cmd.Action=="lot"?"Stock prêt. Touchez le ponton pour réparer.":Objective;
         }
     }
 }

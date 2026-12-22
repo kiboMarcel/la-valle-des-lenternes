@@ -5,13 +5,15 @@ namespace Valley.Domain
     [Serializable]
     public sealed class Profile
     {
-        public int schemaVersion=1, contentVersion=1;
+        public int schemaVersion=2, contentVersion=1;
         public long revision;
         public string utc="", lastOrder="";
         public int[] stock=Catalog.Initial;
         public bool dock, village;
         public int x=6,y=8;
         public float zoom=1.25f;
+        public bool examined, fishing, memory, lit, calm;
+        public int answer, best;
 
         public Profile Copy()
         {
@@ -20,7 +22,10 @@ namespace Valley.Domain
             return copy;
         }
 
-        public bool Valid => schemaVersion==1 && contentVersion==1 && revision>=0 && revision<long.MaxValue
+        public bool Valid => schemaVersion==2 && contentVersion==1 && revision>=0 && revision<long.MaxValue
+            && (!memory || dock) && (!fishing || dock) && answer>=0 && answer<=2
+            && (answer==0 || memory) && (!lit || (examined && answer!=0))
+            && best>=0 && (best==0 || memory)
             && stock!=null && stock.Length==3 && Array.TrueForAll(stock,n=>n>=0 && n<=Catalog.Limit)
             && zoom>=.75f && zoom<=1.6f;
     }

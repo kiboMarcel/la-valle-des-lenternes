@@ -82,8 +82,13 @@ namespace Valley.Presentation
         }
         void Lantern()
         {
+            if(View.Lit)
+            {
+                Oval(0,43,40,40,0xffce69);
+                Oval(0,44,30,32,0xffeb9d);
+            }
             Box(-15,0,30,8,Dark); Box(-5,7,10,43,Wood);
-            Box(-14,34,28,29,Dark); Box(-10,38,20,21,0xb99877);
+            Box(-14,34,28,29,Dark); Box(-10,38,20,21,View.Lit?Paper:0xb99877);
             Box(-2,37,4,23,Dark);
             Quad(new V(-21,62),new V(-3,75),new V(3,75),new V(21,62),Dark);
             Box(-21,60,42,4,Wood);
@@ -143,6 +148,24 @@ namespace Valley.Presentation
                     Box(12,-8,5,5,trail?0xf5d9a6:hash%2==0?Paper:0x94b36c);
                 }
             }
+            if(View.Lit)
+            {
+                origin=Project((15,8));
+                for(int i=0;i<5;i++)
+                {
+                    Box(38+i*20,-20-i*10,23,9,Sun);
+                    Oval(105+i*28,-67-i*14,7,4,Paper);
+                }
+                origin+=new V(74,-33);
+                Person(false);
+                Box(-21,53,42,7,0x549061);
+                origin=Project((13,10));
+                Oval(0,14,26,13,0xd86932);
+                Oval(22,25,17,15,Paper);
+                Quad(new V(8,31),new V(8,49),new V(22,37),new V(36,48),Wood);
+                Box(24,24,5,4,Dark);
+                Oval(-28,22,17,8,Paper);
+            }
             foreach(var point in View.Map.Path)
             {
                 origin=Project(point);
@@ -182,6 +205,8 @@ namespace Valley.Presentation
                 if(!drawn && -View.Actor.y<=sum*32)
                 {
                     origin=View.Actor;
+                    if(View.Map.Sites.ContainsKey(View.Map.Position) && View.Map.Path.Count==0)
+                        origin+=new V(-36,-34);
                     Person(true);
                     drawn=true;
                 }

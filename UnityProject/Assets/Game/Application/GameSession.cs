@@ -40,6 +40,7 @@ namespace Valley.Application
         public bool Locked { get; private set; }
         public bool CanArchive { get; private set; }
         public string Notice { get; private set; }
+        public Fishing Round { get; private set; }
 
         public GameSession(ISaveStore source)
         {
@@ -49,6 +50,7 @@ namespace Valley.Application
 
         void Reload()
         {
+            Round=null;
             var result=store.Load();
             State=result.Profile??new Profile();
             Locked=result.Profile==null;
@@ -97,6 +99,49 @@ namespace Valley.Application
             next.village=village;
             next.zoom=zoom;
             Commit(next);
+        }
+
+        bool Record(Action<Profile> change)
+        {
+            if(Pending || Locked) return false;
+            var next=State.Copy();
+            change(next);
+            if(!next.Valid) return false;
+            Commit(next);
+            return !Pending;
+        }
+
+        public bool Examine()=>!State.examined && Record(p=>p.examined=true);
+        public bool Answer(int choice)=>State.memory && State.answer==0 && (choice==1 || choice==2)
+            && Record(p=>p.answer=choice);
+        public bool Light()=>State.examined && State.answer!=0 && !State.lit && Record(p=>p.lit=true);
+        public bool ToggleCalm()=>Round==null && Record(p=>p.calm=!p.calm);
+
+        public bool BeginFishing()
+        {
+            if(!State.dock || Round!=null || !Record(p=>p.fishing=true)) return false;
+            Round=new Fishing(State.calm);
+            return true;
+        }
+
+        public void CancelFishing()
+        {
+            Round=null;
+            if(State.fishing) Record(p=>p.fishing=false);
+        }
+
+        public bool FinishFishing(bool delegated)
+        {
+            var attempt=Round;
+            if(!State.fishing || attempt==null || (!delegated && !attempt.Complete)) return false;
+            Round=null;
+            return Record(p=>{
+                p.fishing=false;
+                p.memory=true;
+                // 0 indique l'absence de résultat manuel. Chaque partie réussie compte deux prises.
+                int touches=2+attempt.Misses;
+                if(!delegated && (p.best==0 || touches<p.best)) p.best=touches;
+            });
         }
 
         public bool Execute(Order order)

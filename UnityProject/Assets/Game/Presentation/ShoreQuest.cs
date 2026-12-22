@@ -1,0 +1,219 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using Valley.Domain;
+using System;
+
+namespace Valley.Presentation
+{
+    public sealed partial class ShoreView
+    {
+        Profile Story=>session.State;
+        public bool Lit=>Story.lit;
+        public int Reply=>Story.answer;
+        Action primary,secondary;
+        Image second;
+        RectTransform water;
+        FishingRing ring;
+        Text prompt,score,helpText,leaveText;
+        bool? switchTo;
+        bool quitPrompt;
+        float normalHeight;
+        string Objective=>Lit?"Chemin des bambous ouvert. Rejoignez Sora.":
+            !Story.examined?"Examinez la lanterne près de Tom.":
+            !DockBuilt?"Réparez le ponton sur la rive.":
+            !Story.memory?"Pêchez ou confiez la ligne à Mina.":
+            Reply==0?"Parlez à Mina près de la lanterne.":"Allumez la lanterne de la rive.";
+
+        void Guide()
+        {
+            if(Open) return;
+            var target=Lit?(15,8):!Story.examined?(8,8):!DockBuilt||!Story.memory?(12,8):Reply==0?(9,8):(8,8);
+            Center=Project(target);
+            hint.text=Objective;
+            Refresh();
+        }
+
+        void BuildQuestUI()
+        {
+            normalHeight=description.rectTransform.sizeDelta.y;
+            second=ButtonAt(sheet,"Alternative","",0,385,966,()=>secondary?.Invoke());
+            water=Box(safe,"Pêche",0,0,0,0,ink);
+            water.anchorMin=Vector2.zero;
+            water.anchorMax=Vector2.one;
+            Label(Box(water,"G01",0,-108,995,136,Color.clear,1),"Le reflet argenté",66,gold);
+            score=Label(Box(water,"Prises",0,-241,990,116,Color.clear,1),"",45,cream);
+            var pool=Box(water,"Reflet",0,60,1000,830,Color.clear,.5f);
+            ring=pool.gameObject.AddComponent<FishingRing>();
+            ring.raycastTarget=false;
+            water.gameObject.AddComponent<FishingTap>().Hit=Strike;
+            prompt=Label(Box(water,"Signal",0,-222,974,186,Color.clear,.5f),"",48,cream);
+            var help=ButtonAt(water,"Aide","",0,396,984,()=>{
+                if(quitPrompt) { quitPrompt=false; switchTo=null; }
+                else session.Round?.Assist();
+                TickFishing(0);
+            });
+            helpText=help.GetComponentInChildren<Text>();
+            var leave=ButtonAt(water,"Quitter","Retour",0,230,984,()=>{
+                if(!quitPrompt) { AskLeave(null); return; }
+                var next=switchTo;
+                LeaveFishing();
+                if(next.HasValue) Mode(next.Value);
+            });
+            leaveText=leave.GetComponentInChildren<Text>();
+            ButtonAt(water,"Changer","Changer de mode",0,68,984,()=>AskLeave(!Village));
+            water.gameObject.SetActive(false);
+        }
+
+        void QuestSheet(string id,ref string verb)
+        {
+            primary=secondary=null;
+            string option=null;
+            var close=sheet.Find("Fermer").GetComponentInChildren<Text>();
+            if(id=="Ponton" && DockBuilt)
+            {
+                title.text="Le reflet argenté";
+                description.text="Souvenir : écaille lumineuse"+(Story.memory?"  (acquis)":"")+
+                    (Story.best>0?"\nRecord : "+Story.best+" touches":"\nDeux prises pour remonter le filet.");
+                verb=Story.memory?"Rejouer":"Jouer";
+                primary=()=>StartFishing(false);
+                option="Confier à Mina";
+                secondary=()=>StartFishing(true);
+                close.text="Retour";
+            }
+            else if(id=="Pause")
+            {
+                option=Story.calm?"Mode calme activé":"Activer le mode calme";
+                secondary=()=>{ session.ToggleCalm(); Show("Pause"); };
+            }
+            else if(id=="Mina" && Story.memory && Reply==0)
+            {
+                description.text="J’ai gardé une planche de chaque maison. Écoute comme elles sonnent différemment.";
+                verb="On en fera un pont.";
+                option="Et celle qui ne sonne plus ?";
+                primary=()=>Respond(2);
+                secondary=()=>Respond(1);
+            }
+            else if(id=="Mina" && Reply!=0 || id=="Mèche")
+            {
+                title.text="Mina";
+                description.text=(Reply==1?"Mina montre une gravure sur la planche.":"Mina pose la main sur le bois.")+
+                    (Lit?"\nLa rive a retrouvé sa lumière.":"\nElle dépose la mèche dans la lanterne.");
+            }
+            else if(id=="Lanterne")
+            {
+                description.text=Lit?"La flamme guide Haku vers la rive.":Reply==0?
+                    "Le courant a emporté sa mèche. Mina sait en tresser une.\n"+Objective:
+                    "La mèche est en place. Une silhouette attend dans le reflet.";
+                if(!Lit && Reply!=0)
+                {
+                    verb="Allumer";
+                    primary=()=>{
+                        if(session.Light())
+                        {
+                            Center=Project((10,8));
+                            Show("Haku");
+                        }
+                        else if(session.Pending) Show("Sauvegarde");
+                    };
+                }
+            }
+            else if(id=="Haku")
+            {
+                title.text="La première lumière";
+                description.text="Des pas brillent sur l’eau. Haku retrouve la rive.\nLe chemin des bambous est ouvert. Sora vous attend.";
+                verb="Ouvrir le carnet";
+                primary=()=>Show("Carnet");
+            }
+            else if(id=="Sora")
+                description.text="Au seuil des bambous, Sora salue Nao.\nLa suite du voyage viendra au prochain chapitre.";
+            else if(id=="Souvenir")
+            {
+                title.text="Écaille lumineuse";
+                description.text="Le filet scintille. Le souvenir est inscrit au carnet.\n"+Objective;
+            }
+            else if(id=="Carnet")
+            {
+                title.text="Le reflet";
+                description.text=(Lit?"Rive éclairée   ·   Premier nom : Haku\n":"")+
+                    (Story.memory?"Souvenir : écaille lumineuse\n":"")+
+                    (Reply!=0?"Mèche tressée par Mina\n":"")+Objective;
+                verb="Me montrer";
+                primary=()=>{ Back(); Guide(); };
+            }
+            second.gameObject.SetActive(secondary!=null);
+            second.GetComponentInChildren<Text>().text=option??"";
+            ((RectTransform)description.transform.parent).anchoredPosition=new Vector2(0,secondary!=null?550:474);
+            description.rectTransform.sizeDelta=new Vector2(954,secondary!=null?176:normalHeight);
+            description.fontSize=secondary!=null?37:40;
+            Refresh();
+        }
+
+        void Respond(int value)
+        {
+            if(session.Answer(value)) Show("Mèche");
+            else if(session.Pending) Show("Sauvegarde");
+        }
+
+        void StartFishing(bool delegated)
+        {
+            if(!session.BeginFishing()) { if(session.Pending) Show("Sauvegarde"); return; }
+            if(delegated) { ResolveFishing(true); return; }
+            switchTo=null;
+            quitPrompt=false;
+            water.gameObject.SetActive(true);
+            TickFishing(0);
+        }
+
+        void AskLeave(bool? mode)
+        {
+            switchTo=mode;
+            quitPrompt=true;
+            TickFishing(0);
+        }
+
+        void LeaveFishing()
+        {
+            water.gameObject.SetActive(false);
+            session.CancelFishing();
+            Show("Ponton");
+        }
+
+        void ResolveFishing(bool delegated)
+        {
+            water.gameObject.SetActive(false);
+            if(session.FinishFishing(delegated)) Show("Souvenir");
+            else Show(session.Pending?"Sauvegarde":"Ponton");
+        }
+
+        public void Strike()
+        {
+            if(quitPrompt || session.Round==null) return;
+            session.Round.Strike();
+            if(session.Round.Complete) ResolveFishing(false);
+            else TickFishing(0);
+        }
+
+        public void TickFishing(double dt)
+        {
+            var f=session.Round;
+            if(f==null) return;
+            if(!quitPrompt) f.Advance(dt);
+            ring.Set(f,Story.memory);
+            string signal=quitPrompt?"Quitter sans valider la pêche ?":f.Used?"Attendez le prochain cercle…":
+                f.Ready?"Maintenant !":"Touchez quand les cercles se rejoignent";
+            if(prompt.text!=signal) prompt.text=signal;
+            prompt.color=f.Ready?gold:cream;
+            score.text=f.Hits==0?"Mina tient la ligne   ·   0 / 2":"Une prise !   ·   1 / 2";
+            helpText.transform.parent.gameObject.SetActive(quitPrompt||f.CanAssist);
+            helpText.text=quitPrompt?"Continuer":"Figer le cercle au bon moment";
+            leaveText.text=quitPrompt?"Quitter la pêche":"Retour";
+        }
+    }
+
+    public sealed class FishingTap : MonoBehaviour, IPointerDownHandler
+    {
+        public Action Hit;
+        public void OnPointerDown(PointerEventData data)=>Hit?.Invoke();
+    }
+}

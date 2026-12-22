@@ -2,7 +2,7 @@
 param([switch]$TestCopy)
 $ErrorActionPreference = 'Stop'
 $method = if ($TestCopy) { 'AndroidBuild.BuildTestCopy' } else { 'AndroidBuild.Build' }
-$apk = if ($TestCopy) { 'Vallee-TestP02.apk' } else { 'Vallee-P02.apk' }
+$apk = if ($TestCopy) { 'Vallee-TestP03.apk' } else { 'Vallee-P03.apk' }
 $root = Split-Path $PSScriptRoot -Parent
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.3.31f1\Editor\Unity.exe'
 if (!(Test-Path -LiteralPath $editor)) { throw "Éditeur absent de $editor" }
