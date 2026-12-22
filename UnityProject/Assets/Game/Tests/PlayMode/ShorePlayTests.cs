@@ -74,10 +74,23 @@ public class ShorePlayTests : IsolatedProfile
         Assert.That(view.Message,Does.Contain("Tom"));
         view.Visit((1,8));
         for(int i=0;i<6;i++) view.Advance(0.3f);
+        Assert.AreEqual((6,8),view.Map.Position,"Un tap au sol ne déplace plus Nao");
+        view.Visit((12,8));
+        Assert.That(view.Message,Does.Contain("Approchez-vous"));
+        Assert.False(view.Open);
         view.Visit((7,8));
         view.Advance(0.3f);
+        view.Steer(new Vector2(-64,32));
+        view.Advance(1);
+        var midway=view.Actor;
+        view.Advance(1);
+        Assert.AreNotEqual(midway,view.Actor);
+        view.Steer(Vector2.zero);
+        var stopped=view.Actor;
+        view.Advance(.3f);
+        Assert.AreEqual(stopped,view.Actor);
         var reached=view.Map.Position;
-        Assert.IsNotEmpty(view.Map.Path);
+        Assert.IsEmpty(view.Map.Path);
         Click("Village");
         Click("Incarner");
         Assert.IsEmpty(view.Map.Path);
@@ -98,7 +111,7 @@ public class ShorePlayTests : IsolatedProfile
         Assert.That(view.Message,Does.Contain("lanterne"));
         view.Map.Blocked.UnionWith(new[]{(1,0),(0,1)});
         view.Visit((0,0));
-        Assert.That(view.Message,Does.Contain("bloqué"));
+        Assert.IsNotEmpty(view.Map.Plan((0,0)));
         Assert.AreEqual(reached,view.Map.Position);
     }
 }

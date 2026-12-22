@@ -21,8 +21,10 @@ public class VillagePlayTests : IsolatedProfile
         var art=Object.FindFirstObjectByType<ShoreArt>();
         foreach(int x in new[]{22,23,22})
         {
-            view.Visit((x,6));
-            view.Advance(1);
+            int delta=x-view.Map.Position.x;
+            view.Steer(new Vector2(64,-32)*Mathf.Sign(delta));
+            view.Advance(Mathf.Abs(delta)*Mathf.Sqrt(5120)/256);
+            view.Steer(Vector2.zero);
             Assert.AreEqual((x,6),view.Map.Position);
             // En mode sans GPU le CanvasRenderer peut être absent.
             using var vertices=new VertexHelper();

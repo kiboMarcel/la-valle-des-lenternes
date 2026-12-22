@@ -12,6 +12,8 @@ namespace Valley.Domain
         {
             Path.Clear();
             Position=Inside((x,y),Zones)&&!Blocked.Contains((x,y))?(x,y):(6,6);
+            X=Position.x;
+            Y=Position.y;
         }
         public readonly Queue<Point> Path = new Queue<Point>();
         public readonly HashSet<Point> Blocked = new HashSet<Point> {
@@ -36,7 +38,12 @@ namespace Valley.Domain
         static bool Connected((int x,int y) a,(int x,int y) b)=> Zone(a)==Zone(b)
             || (a.y==8 && b.y==8) || (a.x==24 && b.x==24);
         public static bool Dock((int x,int y) p) => p.x>=12 && p.x<=13 && p.y>=8 && p.y<=9;
-        public void Step() => Position=Path.Dequeue();
+        public void Step()
+        {
+            Position=Path.Dequeue();
+            X=Position.x;
+            Y=Position.y;
+        }
         static int Distance((int x,int y) a,(int x,int y) b) => Math.Abs(a.x-b.x)+Math.Abs(a.y-b.y);
 
         public string Plan(Point target,bool approach=false)

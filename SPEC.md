@@ -82,11 +82,11 @@ Les personnages nécessaires restent accessibles depuis leur fiche, même en act
 
 **UX01 · Village.** Glisser sur le sol déplace la caméra. Toucher un bâtiment ouvre sa fiche. Toucher une parcelle vide montre les constructions admissibles. Un appui sur « Incarner » ferme la fiche et recentre sur Nao. La simulation possède une seule position pour Nao.
 
-**UX02 · Incarnation.** Un toucher sur le sol donne une destination. Un toucher sur un objet interactif déclenche l'approche puis l'action à portée d'une case orthogonale. Un nouveau toucher remplace la destination précédente. Si la cible est séparée par une zone fermée, afficher la condition manquante. Si le chemin est bloqué, conserver le dernier emplacement valide et proposer « Recentrer ». Aucun joystick permanent.
+**UX02 · Incarnation.** Glisser puis maintenir le doigt hors interface pour marcher ou courir dans la direction du décalage. Relâcher ou revenir au centre arrête Nao immédiatement. Aucun joystick permanent. Toucher le sol ne déplace pas Nao. Toucher une cible à portée interagit, sinon indiquer le verrou ou « Approchez-vous » avec l’objectif. Village conserve les actions à distance. Voir C01 et C03.
 
-**UX03 · Arbitrage.** Une interaction appartient à l'interface ou au monde, jamais aux deux. Déplacement du doigt supérieur à 10 dp = glissement, qui annule le toucher. Deux doigts = zoom de 0,75 à 1,6, sans commande à la levée. Des boutons +/− offrent le même contrôle à un doigt. Sur changement de mode, annuler le trajet manuel, conserver la position atteinte et les commandes déjà validées. Pendant un mini-jeu, proposer de le quitter avant le changement.
+**UX03 · Arbitrage.** Une interaction appartient à l'interface ou au monde, jamais aux deux. Déplacement du doigt supérieur à 10 dp = glissement, qui annule le toucher. Un contact garde son propriétaire. Deux doigts nés hors interface et hors fiche = zoom de 0,75 à 1,6, sans commande à la levée. Des boutons +/− offrent le même contrôle à un doigt. Après pincement, attendre la levée de tous les contacts. Annuler le geste lors de la perte de focus, de la suspension ou de l’ouverture d’une fiche. Sur changement de mode, annuler le geste, conserver la position atteinte et les commandes déjà validées. Pendant un mini-jeu, proposer de le quitter avant le changement.
 
-**UX04 · Composition portrait.** Maquette de référence 1080 × 1920. Adapter les marges à la zone sûre. En haut, résumé des ressources et réglages. Au centre, monde visible et bulle d'objectif repliable. En bas, barre « Village / Incarner », « Carnet », « Sac ». Une fiche remonte depuis le bas et occupe au plus 55 % de la hauteur, avec défilement interne et bouton principal toujours accessible. Les actions du haut ont un équivalent via le menu du bas. Retour Android ferme la couche supérieure, puis ouvre la pause depuis le monde.
+**UX04 · Composition portrait.** Maquette de référence 1080 × 1920. Adapter les quatre marges à la zone sûre. Prévoir Guide, Recentrer et zoom dans une zone basse compacte et les actions de pause selon C04. En haut, résumé des ressources et réglages. Au centre, monde visible et bulle d'objectif repliable. En bas, barre « Village / Incarner », « Carnet », « Sac ». Une fiche remonte depuis le bas et occupe au plus 55 % de la hauteur, avec défilement interne et bouton principal toujours accessible. Les actions du haut ont un équivalent via le menu du bas. Retour Android ferme la couche supérieure, puis ouvre la pause depuis le monde.
 
 **UX05 · Lisibilité.** Cibles d'au moins 48 dp, texte courant de référence 16 sp, réglage de taille jusqu'à 150 %, contraste visé 4,5:1, pictogramme accompagné d'un libellé. Prévoir vibrations, musique et bruitages indépendants, sous-titres, suppression des secousses, réduction des particules et aide automatique. Une information sonore ou colorée possède toujours un équivalent visuel ou textuel.
 
@@ -104,7 +104,7 @@ Une seule grille logique entière. Origine au coin supérieur du losange projet�
 
 R3 devient accessible après L2. Laisser S01 ouverte jusque-là et afficher « Le dernier ruban est au col ». Passage Z1–Z2 entre (15,8) et (16,8), Z2–Z3 entre (24,15) et (24,16). Les autres bords entre régions sont fermés. Le quadrant x < 16 et y ≥ 16 est hors carte. Aucun chargement destructif à la frontière.
 
-Le prototype commence avec toutes les cases intérieures praticables sauf les empreintes des bâtiments et les obstacles explicitement peints. Les bâtiments fixes occupent 2 × 2 cases depuis leur ancre vers les coordonnées croissantes. Garde d'accès au sud, en (x,y+2). Les décors d'eau restent hors du chemin accessible. Déplacement A* orthogonal, coût 1. Les PNJ sont traversables. Avant de valider une parcelle, vérifier par parcours en largeur l'accès aux points de quête, entrées, gisements et passages ouverts depuis la place. Refuser toute construction qui isolerait Nao ou une cible. Tester aussi chaque carte livrée avec tous les bâtiments présents.
+Le prototype commence avec toutes les cases intérieures praticables sauf les empreintes des bâtiments et les obstacles explicitement peints. Les bâtiments fixes occupent 2 × 2 cases depuis leur ancre vers les coordonnées croissantes. Garde d'accès au sud, en (x,y+2). Les décors d'eau restent hors du chemin accessible. Déplacement continu en coordonnées de grille avec collisions de rayon 0,18 case et passages orthogonaux contrôlés. A* reste réservé aux contrôles de connectivité. Seuils initiaux de 10, 45 et 65 dp pour la zone morte, la course et la saturation. Vitesse projetée indépendante du zoom de 0 à 128 puis 256 unités par seconde. Conserver la position continue en mémoire et la dernière case sûre en sauvegarde v4. Voir C01–C03. Les PNJ sont traversables. Avant de valider une parcelle, vérifier par parcours en largeur l'accès aux points de quête, entrées, gisements et passages ouverts depuis la place. Refuser toute construction qui isolerait Nao ou une cible. Tester aussi chaque carte livrée avec tous les bâtiments présents.
 
 ## 06 — Économie et construction
 
@@ -173,7 +173,7 @@ Trois miroirs disposés sur une grille 3 × 3, coordonnées à partir de zéro, 
 | E07 | L3 | Choisir une couleur pour la procession de la rivière |
 | E08 | L3 | Observer une étoile filante avec Yui |
 
-Prévoir une variante visuelle pour chaque événement rejoué. La première participation ajoute une vignette au carnet. Les interactions de suivi possèdent « Me montrer » qui recentre puis accompagne automatiquement. Tout refus remet l'événement dans la réserve après deux autres propositions.
+Prévoir une variante visuelle pour chaque événement rejoué. La première participation ajoute une vignette au carnet. Les interactions de suivi possèdent « Me montrer » qui recentre sans déplacer Nao. Tout refus remet l'événement dans la réserve après deux autres propositions.
 
 ## 09 — Direction artistique, son et fabrication par IA
 
@@ -243,7 +243,7 @@ Une définition d'assemblage par couche. Aucun objet Unity dans les sauvegardes.
 | Récit | faits de dialogue, souvenirs, lanternes, choix final, étapes secondaires, vignettes |
 | Préférences | taille de texte, volumes, assistance, vibrations, mouvement réduit |
 
-**SAV02.** Écrire après chaque transaction durable, changement de réglage ou de mode, à la fin d'un trajet et à la mise en arrière-plan. Pour l'horloge et les mouvements longs, ajouter un point de reprise toutes les 15 secondes actives. Sérialiser les écritures. Écrire le temporaire, fermer, relire et valider les invariants puis remplacer le courant avec sauvegarde de la dernière copie valide. Ne jamais remplacer le secours par un fichier invalide. Une révision ancienne ne peut écraser la suivante.
+**SAV02.** Écrire après chaque transaction durable, changement de réglage ou de mode, à la fin d'un trajet et à la mise en arrière-plan. Pour l’horloge, enregistrer toutes les 15 secondes actives. En mouvement prolongé, vérifier toutes les 3 secondes si la case sûre a changé, sans répéter une écriture inchangée. Sérialiser les écritures. Écrire le temporaire, fermer, relire et valider les invariants puis remplacer le courant avec sauvegarde de la dernière copie valide. Ne jamais remplacer le secours par un fichier invalide. Une révision ancienne ne peut écraser la suivante.
 
 **SAV03.** Au lancement, lire les candidats valides de version comprise et choisir la plus haute révision. En cas d'égalité préférer le courant. Prévenir d'une récupération. Si les fichiers présents sont tous illisibles, les conserver et proposer réessai ou nouvelle partie avec confirmation explicite et archivage. Si une version plus récente du schéma est détectée, interdire toute réécriture et indiquer qu'il faut une version compatible. Prévoir les migrations successives sur copie avec test d'un ancien profil dès la première évolution.
 
@@ -284,7 +284,7 @@ Pour chaque changement de règle, écrire une entrée datée avec ancienne valeu
 | Lot | Prérequis | Travail à faire dans l'ordre | Sortie vérifiable | Tests |
 |---|---|---|---|---|
 | P00 | Aucun | Inventorier l'environnement, fixer les versions, créer dépôt et assemblages, lancer Boot et World avec bouton de test et compteur persistant | APK portrait ouvrable hors ligne, compteur conservé | T01–T02 |
-| P01 | P00 | Grille Z1, tap, trajet, suivi, changement de mode, fiches et retour | Nao rejoint Tom, l'ordre suivant ne traverse pas le HUD | T03–T05 |
+| P01 | P00 | Grille Z1, tap, glissement maintenu, suivi, changement de mode, fiches et retour | Nao interagit à portée de Tom, l'ordre suivant ne traverse pas le HUD | T03–T05 |
 | P02 | P01 | Catalogue, stocks, transactions, sauvegarde robuste, ponton, collecte groupée | Réparer une fois puis relancer, ponton présent et solde exact | T06–T09 |
 | P03 | P02 | G01, délégation, dialogue Mina, L1, journal, chemin Z2 | Première partie complète chronométrée avec formes temporaires | T10–T12 |
 | P04 | P03 | Z2, Z3, B02, B03, Sora, Yui, G02, G03, fins | Terminer sur deux profils avec des choix différents | T13–T16 |
@@ -302,19 +302,19 @@ Pour chaque test, enregistrer la version, l'état initial, les résultats obtenu
 |---|---|---|---|
 | T01 | A | Installer sur profil vierge, mode avion, lancer, tourner le téléphone | Menu français lisible en portrait, aucune connexion requise |
 | T02 | A | Incrémenter le compteur P00, fermer et relancer | Même valeur. Remplacer ensuite le compteur par la révision du profil de test |
-| T03 | V+A | Tom visible, le toucher puis changer deux fois de mode en cours de route | Un seul Nao, trajet interrompu, case valide conservée |
+| T03 | V+A | Toucher Tom à portée, maintenir un glissement puis changer deux fois de mode | Un seul Nao, arrêt immédiat et position continue conservée |
 | T04 | V+A | Glisser, pincer, toucher le HUD au-dessus du ponton, puis Retour | Aucun achat ni trajet parasite, seule la fiche se ferme |
-| T05 | D+V | Viser Z2 avant L1 puis un point entouré d'obstacles | Indication du verrou ou du chemin bloqué, position inchangée |
+| T05 | D+V | Viser Z2 avant L1 puis marcher contre un obstacle | Verrou indiqué et dernière position sûre conservée |
 | T06 | D | Sur stock neuf, annuler puis envoyer deux fois la même réparation B01 | Annulation sans débit, un ponton, solde 2/1/0 |
 | T07 | D | Solde nul, demander B02 après L1, puis réunir le nécessaire. Récolter du bois à 98 | Refus sans débit, lot de 6/2/4, dernier ajout limité à 1 |
 | T08 | D+A | Restaurer B01, relancer puis corrompre le courant sur copie de test | Première reprise exacte, récupération du meilleur fichier valide signalée |
 | T09 | D | Simuler disque plein, schéma futur puis deux fichiers illisibles | Alerte, aucune réécriture destructive, profil récupérable ou archivable |
 | T10 | D+V | Tester G01 à 1,99 s, 2 s et 3,5 s sur cycles distincts, puis double toucher | Premier essai rejeté, deux succès, un seul M1 |
-| T11 | A | Comparer Q01 manuelle et déléguée depuis deux profils neufs | L1 et Z2 identiques, temps et difficultés notés |
+| T11 | A | Comparer Q01 par glissement maintenu et par délégation depuis deux profils neufs | L1 et Z2 identiques, temps et difficultés notés |
 | T12 | A | Quitter G01 avant validation puis interrompre après crédit | Aucune récompense avant, exactement une après, poursuite possible |
 | T13 | D+V | G02, se tromper au troisième brin, activer l'aide puis terminer | Deux premiers conservés, M2 unique, L2 accessible après interaction |
 | T14 | D+V | G03, tester les huit orientations puis trois aides depuis l'état initial | Une seule configuration gagnante, M3 une fois |
-| T15 | D+A | Finir en déléguant les trois activités, puis refaire en manuel sur un autre profil | Deux choix finaux possibles, carnet et jeu libre accessibles en mode avion |
+| T15 | D+A | Finir en déléguant les trois activités, puis refaire en déplacement directionnel sur un autre profil | Deux choix finaux possibles, carnet et jeu libre accessibles en mode avion |
 | T16 | D+V | Interrompre le dialogue final avant choix, reprendre et confirmer deux fois | Pas de choix implicite, une seule fin enregistrée, décor modifiable |
 | T17 | D | Acheter les extras dès disponibilité, puis reconstituer le stock et finir | Tous les ouvrages accessibles, aucun solde négatif |
 | T18 | D+V | Remplir puis échanger les parcelles, tester les passages et points d'intérêt | Aucun chevauchement ni point utile isolé, aucun nouveau débit |
@@ -323,11 +323,11 @@ Pour chaque test, enregistrer la version, l'état initial, les résultats obtenu
 | T21 | A | Son coupé, aides actives, jouer les trois activités puis contemplation | Aucune consigne exclusivement sonore, sortie sans déplacement |
 | T22 | V+A | Tester les formats et tailles du §12, notamment le dialogue final | Les choix et actions restent lisibles et atteignables avec un doigt |
 | T23 | A | Exporter après L2, importer sur profil de test puis proposer un fichier invalide | L2 retrouvée, import invalide refusé sans perte |
-| T24 | V+A | Comparer captures avant/après et répéter la marche derrière les toits | Aucune couture gênante, avatar visible, bâtiments distincts |
+| T24 | V+A | Comparer captures avant/après et répéter le glissement maintenu derrière les toits | Aucune couture gênante, avatar visible, bâtiments distincts |
 | T25 | A | Exécuter le protocole démarrage, fluidité, réponse et mémoire du §12 | Mesures archivées, seuils atteints ou révision documentée et validée |
 | T26 | A | Exécuter les interruptions et la session longue du §12 | Aucun plantage, perte d'achat confirmé ou double récompense |
 | T27 | A | Installer le build suivant par-dessus la version précédente signée avec le même profil | Profil lisible, progression intacte, migrations testées si nécessaires |
-| T28 | A | Refaire Q01–Q03 en mode avion avec le build final hors éditeur | Générique, reprise libre et export réussis, aucun défaut bloquant |
+| T28 | A | Refaire Q01–Q03 par glissement et délégation en mode avion avec le build final hors éditeur | Générique, reprise libre et export réussis, aucun défaut bloquant |
 
 ## 15 — Livraison et limites
 

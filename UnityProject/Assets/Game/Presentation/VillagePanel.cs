@@ -117,9 +117,7 @@ namespace Valley.Presentation
         void StopForConstruction()
         {
             Map.Path.Clear();
-            pending=null;
-            progress=0;
-            Actor=Project(Map.Position);
+            Steer(Vector2.zero);
             SaveLocation();
         }
         void Home()

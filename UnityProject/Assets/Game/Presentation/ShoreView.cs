@@ -28,8 +28,8 @@ namespace Valley.Presentation
         Image village,incarnate;
         ShoreArt art;
         ICounter counter;
-        float progress;
-        string pending;
+        Vector2 steering;
+        Vector2 ProjectedPosition=>new Vector2((float)(64*(Map.X-Map.Y)),(float)(-32*(Map.X+Map.Y)));
         readonly Color32 ink=new Color32(24,48,53,255), cream=new Color32(255,243,211,255),
             gold=new Color32(255,198,107,255), slate=new Color32(47,80,82,255);
         static readonly System.Collections.Generic.Dictionary<string,string> Details=new System.Collections.Generic.Dictionary<string,string>{
@@ -197,9 +197,8 @@ namespace Valley.Presentation
             Village=overhead;
             sheet.gameObject.SetActive(false);
             Map.Path.Clear();
-            pending=null;
-            progress=0;
-            Actor=Project(Map.Position);
+            steering=Vector2.zero;
+            Actor=ProjectedPosition;
             village.color=Village?gold:slate;
             incarnate.color=Village?slate:gold;
             village.GetComponentInChildren<Text>().color=Village?ink:cream;
@@ -272,8 +271,6 @@ namespace Valley.Presentation
             if(Shore.Zone(cell)>Story.Zones)
             {
                 hint.text=Map.Plan(cell);
-                pending=null;
-                Actor=Project(Map.Position);
                 Refresh();
                 return;
             }
@@ -288,35 +285,31 @@ namespace Valley.Presentation
                 if(site!=null && !SideInteraction(site)) Show(site);
                 return;
             }
-            progress=0;
-            Actor=Project(Map.Position);
-            var approach=site!=null && building==0;
-            var error=plot>=0?Map.Plan((Shore.Plot(plot).x,4)):
-                Map.Plan(building==0?cell:(anchor.x,anchor.y+2),approach);
-            pending=error==""?site:null;
-            hint.text=error!=""?error:site==null?"En chemin…":"En route vers "+site;
-            if(Map.Path.Count==0) Arrive();
-            Recenter();
-        }
-        void Arrive()
-        {
-            SaveLocation();
-            if(pending!=null)
+            if(site==null) return;
+            if(!Map.InReach(cell))
             {
-                hint.text=pending=="Tom"?Details["Tom"]:pending+" · Vous êtes arrivé.";
-                if(pending!="Tom" && !SideInteraction(pending)) Show(pending);
+                hint.text="Approchez-vous · "+Objective;
+                return;
             }
-            else if(hint.text=="En chemin…") hint.text="Touchez un autre point de la rive.";
-            pending=null;
+            Steer(Vector2.zero);
+            hint.text=site=="Tom"?Details["Tom"]:site+" · Vous êtes arrivé.";
+            if(site!="Tom" && !SideInteraction(site)) Show(site);
         }
+
+        public void Steer(Vector2 offsetDp)
+        {
+            var speed=Shore.Velocity(offsetDp.x,offsetDp.y);
+            var next=new Vector2((float)speed.u,(float)speed.v);
+            bool stopped=next==Vector2.zero && steering!=Vector2.zero;
+            steering=next;
+            if(stopped) SaveLocation();
+        }
+
         public void Advance(float dt)
         {
-            if(Open||Map.Path.Count==0) return;
-            progress+=dt*4;
-            while(progress>=1 && Map.Path.Count>0) { Map.Step(); progress--; }
-            Actor=Project(Map.Position);
-            if(Map.Path.Count>0) Actor=Vector2.Lerp(Actor,Project(Map.Path.Peek()),progress);
-            else Arrive();
+            if(Open||Village||suspended||steering==Vector2.zero) return;
+            Map.Move(steering.x,steering.y,dt);
+            Actor=ProjectedPosition;
             Recenter();
         }
 
@@ -340,8 +333,9 @@ namespace Valley.Presentation
         void Move(Vector2 p,bool end)
         {
             if(!held) return;
-            float dp=Screen.dpi>0?Screen.dpi/160f:canvas.scaleFactor*3;
-            if(Vector2.Distance(p,start)>10*dp) dragging=true;
+            float dp=Shore.PixelsPerDp(Screen.dpi);
+            if(Vector2.Distance(p,start)>Shore.Dead*dp) dragging=true;
+            if(!blocked&&!multi&&!Village) Steer(end?Vector2.zero:(p-start)/dp);
             if(!blocked&&!multi&&dragging) Drag((p-last)/canvas.scaleFactor);
             last=p;
             if(!end) return;

@@ -55,6 +55,9 @@ public class DockTests : IsolatedProfile
         Click("Action");
         CollectionAssert.AreEqual(new[]{5,1,0},store.Load().Profile.stock);
         Click("Incarner");
+        view.Steer(new Vector2(-64,-32)*2);
+        view.Advance(Mathf.Sqrt(5120)*3/256);
+        view.Steer(Vector2.zero);
         view.Visit((5,11));
         for(int i=0;i<10;i++) view.Advance(.3f);
         Click("Action");
