@@ -117,6 +117,8 @@ namespace Valley.Presentation
                 increment.text="Compteur : "+counter.Value;
             });
             increment=count.GetComponentInChildren<Text>();
+            filesButton=ButtonAt(sheet,"Files","Sauvegarde",0,862,820,()=>FilesPage("Transférer la partie avec un fichier JSON."));
+            filesButton.gameObject.SetActive(false);
             action=ButtonAt(sheet,"Action","",0,230,966,Confirm).GetComponent<Button>();
             actionLabel=action.GetComponentInChildren<Text>();
             ButtonAt(sheet,"Fermer","Fermer",0,76,760,()=>{
@@ -223,6 +225,7 @@ namespace Valley.Presentation
             title.text=id;
             description.text=Details.TryGetValue(id,out string info)?info:"Un repère de la rive.";
             increment.transform.parent.gameObject.SetActive(id=="Pause");
+            filesButton.gameObject.SetActive(id=="Pause");
             increment.text="Compteur : "+counter.Value;
             ConfigureSheet(id);
             beamButton.gameObject.SetActive(id=="Ponton" && Story.lit && !Story.life.Has(3));
@@ -372,6 +375,7 @@ namespace Valley.Presentation
         {
             if(!canvas) return;
             PassTime(Time.deltaTime);
+            PollFile();
             if(gazing)
             {
                 if(backRequested || FingerTouch.activeTouches.Count>0 || Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)

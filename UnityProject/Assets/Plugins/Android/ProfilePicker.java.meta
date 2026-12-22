@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f6bd8ca19fae485aa29d03ce7748c62c
+PluginImporter:
+  serializedVersion: 2
+  platformData:
+  - first:
+      Any:
+    second:
+      enabled: 0
+      settings: {}
+  - first:
+      Android: Android
+    second:
+      enabled: 1
+      settings: {}

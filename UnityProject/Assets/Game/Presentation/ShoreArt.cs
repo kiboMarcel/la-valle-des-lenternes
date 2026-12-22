@@ -10,6 +10,13 @@ namespace Valley.Presentation
     public sealed partial class ShoreArt : MaskableGraphic
     {
         public ShoreView View;
+        Texture2D lanterns;
+        public override Texture mainTexture=>lanterns?lanterns:base.mainTexture;
+        protected override void Awake()
+        {
+            base.Awake();
+            lanterns=Resources.Load<Texture2D>("LAN01");
+        }
         VertexHelper mesh;
         V origin;
         const int Dark=0x233e42, Paper=0xffefd2, Wood=0x874a37, Sun=0xffbf63;
@@ -88,16 +95,17 @@ namespace Valley.Presentation
         }
         void Lantern(bool lit)
         {
-            if(lit)
-            {
-                Oval(0,43,40,40,0xffce69);
-                Oval(0,44,30,32,0xffeb9d);
-            }
-            Box(-15,0,30,8,Dark); Box(-5,7,10,43,Wood);
-            Box(-14,34,28,29,Dark); Box(-10,38,20,21,lit?Paper:0xb99877);
-            Box(-2,37,4,23,Dark);
-            Quad(new V(-21,62),new V(-3,75),new V(3,75),new V(21,62),Dark);
-            Box(-21,60,42,4,Wood);
+            int n=mesh.currentVertCount;
+            float u=(lit?1128f:392f)/1536f;
+            var tint=lit?Color.white:Color.Lerp(Color.white,new Color(shade.x,shade.y,shade.z),.45f);
+            void Corner(float x,float y,float du,float v) =>
+                mesh.AddVert((origin+new V(x,y)-View.Center)*View.Scale,tint,new V(u+du,v));
+            Corner(-32,-12,-.18f,.03f);
+            Corner(-32,99,-.18f,.97f);
+            Corner(32,99,.18f,.97f);
+            Corner(32,-12,.18f,.03f);
+            mesh.AddTriangle(n,n+1,n+2);
+            mesh.AddTriangle(n,n+2,n+3);
         }
         void Deck()
         {

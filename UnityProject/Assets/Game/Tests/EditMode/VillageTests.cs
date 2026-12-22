@@ -99,6 +99,28 @@ public class VillageTests
         Assert.AreEqual(2,life.offer);
     }
 
+    [Test] public void TransferAfterSecondLantern()
+    {
+        var source=new FileStore(Path.Combine(root,"source"));
+        Assert.True(source.Save(new Profile {revision=4,dock=true,examined=true,memory=true,answer=1,
+            lit=true,workshop=true,sora=true,m2=true,l2=true}));
+        var text=source.Export();
+        Assert.True(store.Save(new Profile {revision=9}));
+        string previous=store.Export();
+        Assert.False(store.Import(text,8));
+        Assert.True(store.Import(text,9));
+        Assert.AreEqual(previous,File.ReadAllText(Directory.GetFiles(root,"avant-import-*.json")[0]));
+        Assert.True(store.Load().Profile.l2);
+        Assert.AreEqual(10,store.Load().Profile.revision);
+        var saved=store.Export();
+        foreach(var bad in new[]{"{}",text.Substring(1),text.Replace("\"schemaVersion\":4","\"schemaVersion\":5"),
+            text.Replace("\"m2\":true","\"m2\":false"),new string('x',65537)})
+        {
+            Assert.False(store.Import(bad,10));
+            Assert.AreEqual(saved,store.Export());
+        }
+    }
+
     [Test] public void TasksAndMigration()
     {
         var p=new Profile {schemaVersion=3,revision=10,dock=true,examined=true,memory=true,answer=1,

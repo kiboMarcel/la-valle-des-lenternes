@@ -21,6 +21,9 @@ public class VillagePlayTests : IsolatedProfile
         yield return SceneManager.LoadSceneAsync("World");
         yield return null;
         var view=Object.FindFirstObjectByType<ShoreView>();
+        var art=Object.FindFirstObjectByType<ShoreArt>();
+        Assert.AreEqual("LAN01",art.mainTexture.name);
+        Assert.AreEqual(512,art.mainTexture.width);
         void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
         view.Visit((2,2)); Click("Move"); Click("Plot2");
         CollectionAssert.AreEqual(new[]{6,5,4},store.Load().Profile.life.plots);

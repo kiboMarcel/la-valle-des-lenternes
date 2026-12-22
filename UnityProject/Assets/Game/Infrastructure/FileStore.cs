@@ -6,7 +6,7 @@ using Valley.Domain;
 
 namespace Valley.Infrastructure
 {
-    public sealed class FileStore : ISaveStore
+    public sealed class FileStore : ISaveStore, ITransfer
     {
         static readonly object Sync=new object();
         readonly string root;
@@ -101,6 +101,39 @@ namespace Valley.Infrastructure
                 if(File.Exists(Current)) File.Replace(Temp,Current,null);
                 else File.Move(Temp,Current);
                 return true;
+            }
+        }
+
+        public string Export()
+        {
+            lock(Sync)
+            {
+                var profile=Scan(out _).Profile;
+                return profile==null?null:JsonUtility.ToJson(profile);
+            }
+        }
+
+        public Profile Preview(string text)
+        {
+            if(string.IsNullOrEmpty(text) || text.Length>65536) return null;
+            var profile=Parse(text,out bool future);
+            return future?null:profile;
+        }
+
+        public bool Import(string text,long expected)
+        {
+            lock(Sync)
+            {
+                var next=Preview(text);
+                var current=Scan(out _).Profile;
+                if(next==null || current==null || current.revision!=expected || expected>=long.MaxValue-1) return false;
+                next.revision=expected+1;
+                next.utc=DateTime.UtcNow.ToString("O");
+                Directory.CreateDirectory(root);
+                var path=Path.Combine(root,"avant-import-"+Guid.NewGuid().ToString("N")+".json");
+                string previous=JsonUtility.ToJson(current);
+                File.WriteAllText(path,previous);
+                return File.ReadAllText(path)==previous && Save(next);
             }
         }
 

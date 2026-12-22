@@ -4,6 +4,13 @@ using Valley.Domain;
 
 namespace Valley.Application
 {
+    public interface ITransfer
+    {
+        string Export();
+        Profile Preview(string text);
+        bool Import(string text,long expected);
+    }
+
     public interface ISaveStore
     {
         LoadResult Load();
@@ -64,6 +71,15 @@ namespace Valley.Application
                 State.x=State.y=6;
                 Notice="Nao a été replacé sur la place.";
             }
+        }
+
+        public ITransfer Transfer=>Pending || Locked ? null : store as ITransfer;
+
+        public bool Restore(string text,long expected)
+        {
+            if(Transfer==null || State.revision!=expected || !Transfer.Import(text,expected)) return false;
+            Reload();
+            return !Locked;
         }
 
         public bool ArchiveAndRestart()

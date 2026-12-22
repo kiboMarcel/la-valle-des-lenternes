@@ -83,7 +83,7 @@ namespace Valley.Presentation
             }
             else if(id=="Sac") description.text=Amounts(state.stock)+"\nMaximum de 99 par ressource.";
             else if(id=="Pause")
-                description.text="La vallée   /   Prototype 05\nRévision "+state.revision;
+                description.text="La vallée   /   Prototype 06\nRévision "+state.revision;
             else if(id=="Ponton")
             {
                 if(DockBuilt) description.text="Le reflet argenté";
