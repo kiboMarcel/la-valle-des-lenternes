@@ -376,6 +376,7 @@ namespace Valley.Presentation
             if(!canvas) return;
             PassTime(Time.deltaTime);
             PollFile();
+            if(!Open) art.AnimateActor();
             if(gazing)
             {
                 if(backRequested || FingerTouch.activeTouches.Count>0 || Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)

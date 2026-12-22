@@ -6,16 +6,15 @@ using static Valley.Presentation.ShoreView;
 
 namespace Valley.Presentation
 {
-    // Décor provisoire, dans le même repère isométrique que les gestes.
     public sealed partial class ShoreArt : MaskableGraphic
     {
         public ShoreView View;
-        Texture2D lanterns;
-        public override Texture mainTexture=>lanterns?lanterns:base.mainTexture;
+        Texture2D atlas;
+        public override Texture mainTexture=>atlas?atlas:base.mainTexture;
         protected override void Awake()
         {
             base.Awake();
-            lanterns=Resources.Load<Texture2D>("LAN01");
+            atlas=Resources.Load<Texture2D>("Village");
         }
         VertexHelper mesh;
         V origin;
@@ -63,98 +62,6 @@ namespace Valley.Presentation
             Oval(5,100,35,26,top);
             Oval(-10,113,18,8,seed%3==0?Sun:0x90b57b);
         }
-        void Person(bool nao)
-        {
-            Oval(0,0,24,9,0x6c8569);
-            Box(-12,-1,8,16,Dark); Box(4,-1,8,16,Dark);
-            Quad(new V(-19,8),new V(-12,41),new V(11,41),new V(19,8),nao?0x253956:0xb44936);
-            Box(-15,19,30,6,Sun);
-            if(nao) Quad(new V(-23,3),new V(-18,0),new V(22,39),new V(19,43),Dark);
-            Oval(0,50,19,20,Dark); Oval(0,47,15,13,0xf6c397);
-            Box(-8,47,3,4,Dark); Box(5,47,3,4,Dark);
-            if(nao)
-            {
-                Oval(0,59,28,7,Wood);
-                Quad(new V(-29,60),new V(-3,76),new V(3,76),new V(29,60),Sun);
-                Box(-16,33,32,6,0xe65438);
-            }
-            else Oval(0,70,10,10,Dark);
-        }
-        void Cat()
-        {
-            Oval(0,0,24,8,0x85816b);
-            Oval(14,15,8,16,Wood);
-            Oval(0,12,14,15,Paper);
-            Quad(new V(-17,28),new V(-16,48),new V(0,36),new V(16,48),Wood);
-            Box(9,30,7,15,Wood);
-            Oval(0,29,18,15,Paper); Oval(-8,35,10,7,0xb96434);
-            Box(-9,28,4,5,Dark); Box(5,28,4,5,Dark); Box(-2,22,4,3,Wood);
-            Box(-11,13,22,4,0xc54236);
-            Oval(0,73,15,15,Dark);
-            Box(-2,71,4,11,Sun); Box(-2,64,4,4,Sun);
-        }
-        void Lantern(bool lit)
-        {
-            int n=mesh.currentVertCount;
-            float u=(lit?1128f:392f)/1536f;
-            var tint=lit?Color.white:Color.Lerp(Color.white,new Color(shade.x,shade.y,shade.z),.45f);
-            void Corner(float x,float y,float du,float v) =>
-                mesh.AddVert((origin+new V(x,y)-View.Center)*View.Scale,tint,new V(u+du,v));
-            Corner(-32,-12,-.18f,.03f);
-            Corner(-32,99,-.18f,.97f);
-            Corner(32,99,.18f,.97f);
-            Corner(32,-12,.18f,.03f);
-            mesh.AddTriangle(n,n+1,n+2);
-            mesh.AddTriangle(n,n+2,n+3);
-        }
-        void Deck()
-        {
-            for(int i=0;i<8;i++)
-            {
-                bool broken=i==3||i==6;
-                if(broken && !View.DockBuilt && !View.DockPreview) continue;
-                var a=new V(-103+i*14,-i*7);
-                Quad(a,a+new V(102,51),a+new V(114,45),a+new V(12,-6),
-                    broken && !View.DockBuilt?Paper:i%2==0?0xbf8353:0xd79f6c);
-            }
-            if(View.DockBuilt)
-            {
-                Box(94,0,8,104,Wood);
-                Quad(new V(95,104),new V(52,90),new V(52,88),new V(95,72),Paper);
-                Quad(new V(-101,30),new V(-101,36),new V(0,-15),new V(0,-21),Dark);
-                Quad(new V(0,-15),new V(101,36),new V(101,30),new V(0,-21),Dark);
-            }
-            foreach(float x in new[]{-100f,100f,0f})
-            {
-                float y=x==0?-54:0;
-                Box(x-7,y,14,39,Wood); Oval(x,y+39,8,4,Sun);
-            }
-        }
-
-        void Building(int n)
-        {
-            Tile(116,-4,0x75574b);
-            Tile(105,0,0xdba66b);
-            bool built=View.Built(n);
-            int timber=built?Wood:0x736a61;
-            Box(-51,0,10,74,timber); Box(41,0,10,74,timber);
-            if(!built && !View.Preview(n))
-            {
-                Quad(new V(-50,53),new V(-46,64),new V(62,10),new V(57,1),timber);
-                return;
-            }
-            Box(-40,5,80,70,built?Paper:0xbbd6b6);
-            Box(-14,5,28,56,timber);
-            for(int i=0;i<2;i++)
-            {
-                float y=65+i*31,w=85-i*22;
-                Quad(new V(-w,y),new V(-18,y+40),new V(18,y+40),new V(w,y),n==2?0x285450:0x463c55);
-                Box(-w,y,2*w,6,built?Sun:Paper);
-            }
-            Box(-4,130,8,20,Wood);
-            Oval(0,152,9,9,Sun);
-        }
-
         void RegionObject(int x,int y,int z)
         {
             if((x,y)==(23,8) || (x,y)==(27,25))
@@ -164,9 +71,7 @@ namespace Valley.Presentation
             }
             else if((x,y)==(18,8) || (x,y)==(24,19))
             {
-                Person(false);
-                Box(-15,12,30,22,z==2?0x367361:0x745186);
-                Box(-22,57,44,7,z==2?Sun:Paper);
+                Resident(z);
             }
             else if((x,y)==(26,8) || (x,y)==(24,27))
                 Lantern(z==2?View.Map.Zones==3:View.Festival);
@@ -266,21 +171,14 @@ namespace Valley.Presentation
             }
             if(View.Lit)
             {
-                origin=Project((13,10));
+                DrawFox((13,10));
                 if(View.Festival) DrawFox((22,26));
-                origin=Project((13,10));
-                Oval(0,14,26,13,0xd86932);
-                Oval(22,25,17,15,Paper);
-                Quad(new V(8,31),new V(8,49),new V(22,37),new V(36,48),Wood);
-                Box(24,24,5,4,Dark);
-                Oval(-28,22,17,8,Paper);
             }
             foreach(var point in View.Map.Path)
             {
                 origin=Project(point);
                 Oval(0,0,8,5,Dark); Oval(0,1,5,3,Sun);
             }
-            bool drawn=false;
             for(int sum=0;sum<=62;sum++)
             {
                 for(int x=0;x<32;x++)
@@ -290,7 +188,7 @@ namespace Valley.Presentation
                     origin=Project((x,y));
                     if(Mathf.Abs(origin.x-View.Center.x)>half.x+150 || Mathf.Abs(origin.y-View.Center.y)>half.y+160) continue;
                     if(x>=16) { RegionObject(x,y,y<16?2:3); continue; }
-                    if((x,y)==(13,9)) { origin=Project((12,8))+new V(0,-32); Deck(); }
+                    if((x,y)==(13,9)) { origin=Project((12,8))+new V(0,-32); Building(1); }
                     else if((x,y)==(15,8))
                     {
                         Box(-32,0,8,82,Wood); Box(24,0,8,82,Wood);
@@ -301,7 +199,7 @@ namespace Valley.Presentation
                         switch(id)
                         {
                             case "Tom": Cat(); break;
-                            case "Mina": Person(false); break;
+                            case "Mina": Resident(1); break;
                             case "Lanterne": Lantern(View.Lit); break;
                             case "Parcelle": DrawPlot(Shore.Slot((x,y))); break;
                             case "Place": Tile(49,0,0x9e875f); Tile(42,0,0xf4d8a5); break;
@@ -314,16 +212,12 @@ namespace Valley.Presentation
                     else if((y==0||x==0||y==15||x==15||y==4||y==13) && y!=8 && x!=6 && (x+y*7)%3!=0)
                         Tree(x*y+x+y);
                 }
-                if(!drawn && -View.Actor.y<=sum*32)
-                {
-                    origin=View.Actor;
-                    if(View.Map.Sites.ContainsKey(View.Map.Position) && View.Map.Path.Count==0)
-                        origin+=new V(-36,-34);
-                    Person(true);
-                    drawn=true;
-                }
             }
             VillageDetails();
+            origin=View.Actor;
+            if(View.Map.Sites.ContainsKey(View.Map.Position) && View.Map.Path.Count==0)
+                origin+=new V(-36,-34);
+            DrawNao();
             if(View.Lit && !View.Gazing && View.SceneId==0)
             {
                 origin=Project(View.NextGoal().cell);

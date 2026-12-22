@@ -12,43 +12,10 @@ namespace Valley.Presentation
         Vector3 shade;
         bool bright;
 
-        void DrawPlot(int slot)
-        {
-            int id=View.Ghost==slot?View.GhostId:View.Life.plots[slot];
-            if(id==0) { Tile(50,0,0x9e875f); Tile(43,0,0xd5b578); return; }
-            origin+=new V(0,-32);
-            Tile(120,-8,Wood);
-            Tile(120,0,View.Ghost==slot?Paper:0xd6b471);
-            if(id==4)
-            {
-                Tile(98,0,0x4c8867);
-                for(int i=-2;i<=2;i++)
-                {
-                    int h=30-i*i*4;
-                    Box(i*30,-10,4,h,Dark);
-                    Oval(i*30-5,2,10,5,0xa4c465);
-                    Oval(i*30+5,7,10,5,0x759850);
-                    Oval(i*30,h-9,10,10,View.Life.fern?0x83b760:0x9668bb);
-                }
-                return;
-            }
-            if(id==5)
-            {
-                Box(-56,0,112,64,Paper);
-                Box(-15,0,30,57,Wood);
-                Box(-47,24,23,25,Sun); Box(24,24,23,25,Sun);
-            }
-            Box(-60,0,7,75,Wood); Box(53,0,7,75,Wood);
-            Quad(new V(-86,65),new V(-35,112),new V(35,112),new V(86,65),id==5?0x9a403c:0x336064);
-            Box(-85,62,170,6,View.Ghost==slot?Paper:Sun);
-            if(id==6)
-                for(int i=-2;i<=2;i++) Box(i*18,22+i*5,9,40-i*5,Sun);
-        }
         void DrawFox((int,int) cell)
         {
             origin=Project(cell);
-            Oval(0,14,26,13,0xd86932); Oval(22,25,17,15,Paper);
-            Box(24,24,5,4,Dark); Oval(-28,22,17,8,Paper);
+            Resident(5);
         }
         void VillageDetails()
         {
@@ -78,8 +45,7 @@ namespace Valley.Presentation
                 for(int i=-1;i<2;i++)
                 {
                     origin=Project((6,6))+new V(i*65,45+Mathf.Sin(Time.unscaledTime*2+i)*4);
-                    Person(false);
-                    Box(-15,12,30,22,i==1?0x367361:i==0?0x745186:0xb44936);
+                    Resident(i==0?3:i==1?2:1);
                 }
             }
             if(View.Gazing && life.Upgraded(3))
@@ -113,7 +79,7 @@ namespace Valley.Presentation
                     origin+=new V(-148+progress*275,16+Mathf.Abs(Mathf.Sin(time*6))*5);
                     Cat(); break;
                 case 2:
-                    Person(false);
+                    Resident(1);
                     origin+=new V(120+Mathf.Sin(time)*25,96);
                     Tile(74,0,accent);
                     if(step==1) Oval(0,0,27,11,0x42996a);
@@ -141,7 +107,7 @@ namespace Valley.Presentation
                     break;
                 case 6:
                     if(step!=0) { Box(-104,-40,10,145,Wood); Box(-128,96,256,20,accent); }
-                    Oval(0,0,52,24,0xd86932); Oval(39,23,25,25,Paper); Oval(-62,12,23,13,Paper);
+                    Resident(5);
                     for(int j=0;j<14;j++) Box(-245+36*j,125-(time*150+j*23)%65,3,22,0xaedbeb);
                     break;
                 case 7:

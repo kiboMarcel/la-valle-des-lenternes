@@ -7,7 +7,7 @@ public sealed class LanternImporter : AssetPostprocessor
     const string Source="Assets/Game/Resources/LAN01.png";
     void OnPreprocessTexture()
     {
-        if(assetPath!=Source) return;
+        if(assetPath!=Source && !assetPath.StartsWith("Assets/Game/Art/")) return;
         var importer=(TextureImporter)assetImporter;
         importer.textureType=TextureImporterType.Default;
         importer.npotScale=TextureImporterNPOTScale.None;
@@ -15,7 +15,8 @@ public sealed class LanternImporter : AssetPostprocessor
         importer.alphaIsTransparency=true;
         importer.mipmapEnabled=false;
         importer.wrapMode=TextureWrapMode.Clamp;
-        importer.maxTextureSize=512;
+        importer.isReadable=true;
+        importer.maxTextureSize=assetPath==Source || assetPath.EndsWith("CAST01.png")?512:1024;
     }
     void OnPostprocessTexture(Texture2D texture)
     {

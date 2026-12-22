@@ -10,6 +10,46 @@ using Valley.Infrastructure;
 
 public class VillagePlayTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator WalkBehindWorkshop()
+    {
+        var store=new FileStore(root);
+        Assert.True(store.Save(new Profile {revision=10,dock=true,examined=true,memory=true,
+            answer=1,lit=true,workshop=true,sora=true,m2=true,l2=true,x=19,y=6}));
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<ShoreView>();
+        var art=Object.FindFirstObjectByType<ShoreArt>();
+        foreach(int x in new[]{22,23,22})
+        {
+            view.Visit((x,6));
+            view.Advance(1);
+            Assert.AreEqual((x,6),view.Map.Position);
+            // En mode sans GPU le CanvasRenderer peut être absent.
+            using var vertices=new VertexHelper();
+            var populate=typeof(ShoreArt).GetMethod("OnPopulateMesh",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,
+                null,new[]{typeof(VertexHelper)},null);
+            populate.Invoke(art,new object[]{vertices});
+            int roof=-1,actor=-1;
+            UIVertex vertex=default;
+            for(int i=0;i<vertices.currentVertCount;i++)
+            {
+                vertices.PopulateUIVertex(ref vertex,i);
+                var uv=vertex.uv0;
+                // Atelier réparé au milieu de BUILD01, Nao dans la planche inférieure droite.
+                if(uv.x>.16f && uv.x<.335f && uv.y>.67f && uv.y<.85f) roof=i;
+                if(uv.x>.5f && uv.y<.34f) actor=i;
+            }
+            Assert.GreaterOrEqual(roof,0);
+            Assert.Greater(actor,roof);
+            vertices.PopulateUIVertex(ref vertex,actor);
+            Assert.AreEqual(255,vertex.color.a);
+            vertices.PopulateUIVertex(ref vertex,roof);
+            if(x==22) Assert.Less((int)vertex.color.a,255);
+            else Assert.AreEqual(255,vertex.color.a);
+        }
+    }
+
     [UnityTest] public IEnumerator VillageAndMemories()
     {
         var store=new FileStore(root);
@@ -22,8 +62,9 @@ public class VillagePlayTests : IsolatedProfile
         yield return null;
         var view=Object.FindFirstObjectByType<ShoreView>();
         var art=Object.FindFirstObjectByType<ShoreArt>();
-        Assert.AreEqual("LAN01",art.mainTexture.name);
-        Assert.AreEqual(512,art.mainTexture.width);
+        Assert.AreEqual("Village",art.mainTexture.name);
+        Assert.AreEqual(2048,art.mainTexture.width);
+        Assert.AreEqual(2048,art.mainTexture.height);
         void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
         view.Visit((2,2)); Click("Move"); Click("Plot2");
         CollectionAssert.AreEqual(new[]{6,5,4},store.Load().Profile.life.plots);
