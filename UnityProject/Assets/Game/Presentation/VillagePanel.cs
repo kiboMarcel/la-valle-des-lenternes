@@ -79,6 +79,7 @@ namespace Valley.Presentation
         }
         void Page(string caption,string text)
         {
+            CancelInput();
             if(session.Pending || session.Locked) { Show("Sauvegarde"); return; }
             sheet.gameObject.SetActive(false);
             panel.gameObject.SetActive(true);
@@ -137,7 +138,8 @@ namespace Valley.Presentation
         }
         void ExitGaze()
         {
-            gazing=false; safe.gameObject.SetActive(true); held=false; Refresh();
+            CancelInput();
+            gazing=false; safe.gameObject.SetActive(true); Refresh();
         }
         void Clock()
         {

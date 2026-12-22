@@ -52,6 +52,43 @@ public class ShorePlayTests : IsolatedProfile
             Assert.Greater(view.Scale,initial,$"Écran {Screen.width} × {Screen.height}");
             Assert.IsEmpty(view.Map.Path);
             Assert.AreEqual((6,8),view.Map.Position);
+            yield return null;
+            Send(3,.5f,Phase.Began);
+            yield return null;
+            Send(3,.78f,Phase.Moved);
+            yield return null;
+            yield return null;
+            view.Advance(.1f);
+            Assert.AreNotEqual(ShoreView.Project((6,8)),view.Actor);
+            Send(4,.3f,Phase.Began);
+            yield return null;
+            yield return null;
+            var paused=view.Actor;
+            view.Advance(.2f);
+            Assert.AreEqual(paused,view.Actor,"Deux doigts doivent interrompre la marche");
+            Send(5,.4f,Phase.Began);
+            yield return null;
+            Send(3,.78f,Phase.Ended);
+            Send(4,.3f,Phase.Ended);
+            yield return null;
+            Send(5,.67f,Phase.Moved);
+            yield return null;
+            Send(5,.67f,Phase.Ended);
+            yield return null;
+            Assert.AreEqual(paused,view.Actor);
+            Assert.False(view.Open);
+            yield return null;
+            Send(6,.5f,Phase.Began);
+            yield return null;
+            Send(6,.3f,Phase.Moved);
+            yield return null;
+            view.SendMessage("OnApplicationFocus",false,SendMessageOptions.DontRequireReceiver);
+            paused=view.Actor;
+            view.Advance(.2f);
+            Assert.AreEqual(paused,view.Actor);
+            view.SendMessage("OnApplicationFocus",true,SendMessageOptions.DontRequireReceiver);
+            Send(6,.3f,Phase.Ended);
+            yield return null;
         }
         finally
         {

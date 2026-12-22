@@ -54,6 +54,7 @@ namespace Valley.Presentation
             suspended=paused;
             if(paused && session!=null)
             {
+                CancelInput();
                 if(session.Round!=null) LeaveFishing();
                 if(session.Board!=null) ClosePuzzle();
                 SaveLocation();

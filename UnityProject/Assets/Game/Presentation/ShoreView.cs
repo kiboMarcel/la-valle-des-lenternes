@@ -181,6 +181,7 @@ namespace Valley.Presentation
         }
         void OnDisable()
         {
+            CancelInput();
             EnhancedTouchSupport.Disable();
 #if UNITY_ANDROID && !UNITY_EDITOR
             RegisterBack(false);
@@ -194,6 +195,7 @@ namespace Valley.Presentation
             if(session.Board!=null) { RequestExit(); return; }
             if(session.Round!=null) { AskLeave(overhead); return; }
             if(session.Locked || session.Pending) return;
+            CancelInput();
             Village=overhead;
             sheet.gameObject.SetActive(false);
             Map.Path.Clear();
@@ -210,6 +212,7 @@ namespace Valley.Presentation
 
         void Show(string id)
         {
+            CancelInput();
             if(PanelOpen && id!="Sauvegarde") return;
             if(id=="Sauvegarde") HidePanel();
             if(session.Round!=null || session.Board!=null) return;
@@ -313,34 +316,9 @@ namespace Valley.Presentation
             Recenter();
         }
 
-        Vector2 start,last;
-        float gap;
-        bool held,dragging,blocked,multi;
-        bool OverHud(Vector2 p)
+        void TapWorld(Vector2 p)
         {
-            if(Open) return true;
-            var hits=new System.Collections.Generic.List<RaycastResult>();
-            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=p},hits);
-            return hits.Count>0;
-        }
-        void Begin(Vector2 p)
-        {
-            held=true;
-            dragging=false;
-            blocked=OverHud(p);
-            last=start=p;
-        }
-        void Move(Vector2 p,bool end)
-        {
-            if(!held) return;
-            float dp=Shore.PixelsPerDp(Screen.dpi);
-            if(Vector2.Distance(p,start)>Shore.Dead*dp) dragging=true;
-            if(!blocked&&!multi&&!Village) Steer(end?Vector2.zero:(p-start)/dp);
-            if(!blocked&&!multi&&dragging) Drag((p-last)/canvas.scaleFactor);
-            last=p;
-            if(!end) return;
-            held=false;
-            if(!multi && !dragging && sceneId==4 && stage<3)
+            if(sceneId==4 && stage<3)
             {
                 var localTap=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale;
                 for(int j=0;j<3;j++)
@@ -350,7 +328,7 @@ namespace Valley.Presentation
                     return;
                 }
             }
-            if(blocked||multi||dragging||OverHud(p)) return;
+            if(Open) return;
             var local=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale+Center;
             var cell=Shore.Cell(local.x,local.y);
             if(Vector2.Distance(local,Project((15,8))+Vector2.up*45)<43) cell=(16,8);
@@ -387,35 +365,7 @@ namespace Valley.Presentation
                 if(session.Round!=null && !quitPrompt) AskLeave(null);
                 else Back();
             }
-            var touches=FingerTouch.activeTouches;
-            if(touches.Count>=2)
-            {
-                var a=touches[0].screenPosition;
-                var b=touches[1].screenPosition;
-                float distance=Vector2.Distance(a,b);
-                if(!multi) blocked=OverHud(a)||OverHud(b);
-                if(multi&&!blocked&&gap>1) Zoom(Scale*distance/gap);
-                multi=true;
-                held=false;
-                gap=distance;
-            }
-            else if(touches.Count==1)
-            {
-                var touch=touches[0];
-                if(!multi && touch.began) Begin(touch.screenPosition);
-                if(touch.phase==UnityEngine.InputSystem.TouchPhase.Canceled) held=false;
-                else Move(touch.screenPosition,touch.ended);
-            }
-            else
-            {
-                multi=false;
-                var mouse=Mouse.current;
-                if(mouse!=null)
-                {
-                    if(mouse.leftButton.wasPressedThisFrame) Begin(mouse.position.ReadValue());
-                    Move(mouse.position.ReadValue(),mouse.leftButton.wasReleasedThisFrame);
-                }
-            }
+            ReadContacts();
             Advance(Time.deltaTime);
         }
     }
