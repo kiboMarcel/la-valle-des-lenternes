@@ -107,6 +107,7 @@ namespace Valley.Presentation
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(()=>{
                 run();
+                if(!gazing && effects) effects.PlayOneShot(session.Pending?error:confirm,.35f);
                 if(session.Pending) Show("Sauvegarde");
             });
             item.gameObject.SetActive(true);

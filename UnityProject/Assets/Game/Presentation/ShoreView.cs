@@ -385,6 +385,7 @@ namespace Valley.Presentation
         {
             if(!canvas) return;
             PassTime(Time.deltaTime);
+            MixSoundscape(Time.unscaledDeltaTime);
             PollFile();
             if(gazing)
             {

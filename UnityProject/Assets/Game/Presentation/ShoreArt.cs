@@ -19,7 +19,7 @@ namespace Valley.Presentation
         VertexHelper mesh;
         V origin;
         const int Dark=0x233e42, Paper=0xffefd2, Wood=0x874a37, Sun=0xffbf63;
-        void Vertex(V p,int rgb)
+        void Vertex(V p,int rgb,V uv=default)
         {
             var tint=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
             if(rgb!=Sun && !bright)
@@ -28,7 +28,19 @@ namespace Valley.Presentation
                 tint.g=(byte)(tint.g*shade.y);
                 tint.b=(byte)(tint.b*shade.z);
             }
-            mesh.AddVert((origin+p-View.Center)*View.Scale,tint,V.zero);
+            mesh.AddVert((origin+p-View.Center)*View.Scale,tint,uv);
+        }
+
+        void Ground(int row,int seed)
+        {
+            var center=new V(128+(seed&3)*256,424+row*128);
+            int n=mesh.currentVertCount;
+            Vertex(new V(-64.5f,0),0xffffff,(center+new V(-120,0))/2048);
+            Vertex(new V(0,32.25f),0xffffff,(center+new V(0,60))/2048);
+            Vertex(new V(64.5f,0),0xffffff,(center+new V(120,0))/2048);
+            Vertex(new V(0,-32.25f),0xffffff,(center+new V(0,-60))/2048);
+            mesh.AddTriangle(n,n+1,n+2);
+            mesh.AddTriangle(n,n+2,n+3);
         }
         void Quad(V a,V b,V c,V d,int color)
         {
@@ -131,7 +143,8 @@ namespace Valley.Presentation
             for(int i=0;i<260;i++)
             {
                 origin=new V((i*337%2900)-1450,(i*191%3100)-2030);
-                Box(0,0,14+i%49,3,i%3==0?0x75b7b1:0x438d91);
+                float ripple=Mathf.Sin(Time.unscaledTime*1.3f+i*2);
+                Box(7*ripple,0,14+i%49+6*ripple,3,i%3==0?0x75b7b1:0x438d91);
             }
             origin=Project((7,8))+new V(64,0);
             Tile(1033,-26,0x225e67);
@@ -143,13 +156,7 @@ namespace Valley.Presentation
                 origin=Project((x,y));
                 int hash=x*71+y*37+x*y*3;
                 bool trail=y==8||x==6&&y>=3&&y<=11||y==10&&x>=9&&x<=13;
-                Tile(64.5f,0,Shore.Dock((x,y))?0x45888a:trail?0xe6c48d:
-                    hash%4==0?0xacc47d:hash%3==0?0xb9ca85:0xb3c680);
-                if(!Shore.Dock((x,y)))
-                {
-                    Box(-22+hash%30,9,9,4,trail?0xc7a373:0x8dab69);
-                    Box(12,-8,5,5,trail?0xf5d9a6:hash%2==0?Paper:0x94b36c);
-                }
+                Ground(Shore.Dock((x,y))?4:trail?3:0,hash);
             }
             for(int z=2;z<=View.Map.Zones;z++)
             {
@@ -163,8 +170,7 @@ namespace Valley.Presentation
                     origin=Project((x,y));
                     if(Mathf.Abs(origin.x-View.Center.x)>half.x+110) continue;
                     bool path=x==24 || y==8 || z==3 && y==26;
-                    Tile(64.4f,0,path?0xebcd95:z==2?((x+y)%2==0?0x88b58b:0x91bf8c):
-                        ((x+y)%2==0?0xa0acb2:0xb4bcb7));
+                    Ground(path?3:z-1,x*31+y*13+x*y);
                     if((x==16&&y!=8)||(y==16&&x!=24))
                         Tile(58,0,0x577071);
                 }

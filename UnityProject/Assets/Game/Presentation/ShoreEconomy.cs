@@ -52,6 +52,7 @@ namespace Valley.Presentation
         void OnApplicationPause(bool paused)
         {
             suspended=paused;
+            ApplyAudio();
             if(paused && session!=null)
             {
                 CancelInput();
@@ -138,6 +139,7 @@ namespace Valley.Presentation
             order=null;
             var before=session.State;
             bool accepted=session.Execute(cmd);
+            effects.PlayOneShot(!accepted?error:cmd.Action==cmd.Building?wood:collect);
             if(accepted && vibration && UnityEngine.Application.isMobilePlatform) Handheld.Vibrate();
             stockLabel.text=Amounts(session.State.stock);
             if(session.Pending) { Show("Sauvegarde"); return; }

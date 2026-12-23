@@ -10,7 +10,7 @@ namespace Valley.Presentation
         float nextFrame;
         void AnimateRegions()
         {
-            if(Map.Zones!=3 || Time.unscaledTime<nextFrame) return;
+            if(Time.unscaledTime<nextFrame || suspended || unfocused) return;
             nextFrame=Time.unscaledTime+.1f;
             Refresh();
         }

@@ -203,6 +203,7 @@ namespace Valley.Presentation
             music.mute=!tracks;
             effects=gameObject.AddComponent<AudioSource>();
             effects.mute=!sounds;
+            BuildSoundscape();
             bells=Tune("Carillon",new[]{523,659,784,659,523,0,392,0});
             flute=Tune("Clairière",new[]{392,440,523,587,659,587,523,0});
             if(Life.music!=0) StartMusic(Life.music);

@@ -32,8 +32,10 @@ namespace Valley.Presentation
             float size=id==4?84:id==5?78:103;
             float x=id%3/3f,y=id/3*.5f;
             Oval(0,0,22,7,0x647453);
+            float beat=Time.unscaledTime*(id>=4?2.3f:1.6f)+id*1.7f;
+            float lift=(1+Mathf.Sin(beat))*(id>=4?1.45f:.85f);
             Picture(new Rect(512,0,512,341),x+.005f,y+.002f,x+1f/3-.005f,y+.498f,
-                size,size,id==4?10:5,origin.x>View.Actor.x);
+                size,size+lift,id==4?10:5,origin.x>View.Actor.x);
         }
 
         bool facingLeft,facingAway;

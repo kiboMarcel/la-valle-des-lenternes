@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 
-[ScriptedImporter(1,"valleyart")]
+[ScriptedImporter(2,"valleyart")]
 public sealed class VillageAtlasImporter : ScriptedImporter
 {
     public override void OnImportAsset(AssetImportContext ctx)
@@ -21,6 +21,7 @@ public sealed class VillageAtlasImporter : ScriptedImporter
             var src=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             atlas.SetPixels32(int.Parse(fields[1]),int.Parse(fields[2]),src.width,src.height,src.GetPixels32());
         }
+        ValleyGround.Paint(atlas);
         atlas.Apply(false,true);
         ctx.AddObjectToAsset("Village",atlas);
         ctx.SetMainObject(atlas);

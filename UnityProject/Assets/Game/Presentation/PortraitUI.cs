@@ -131,6 +131,7 @@ namespace Valley.Presentation
             void Save(string key,bool on)
             {
                 PlayerPrefs.SetInt(Pref+key,on?1:0);
+                ApplyAudio();
                 PlayerPrefs.Save();
                 SettingsPage();
             }

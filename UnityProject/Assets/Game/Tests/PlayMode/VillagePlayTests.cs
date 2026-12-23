@@ -10,6 +10,24 @@ using Valley.Infrastructure;
 
 public class VillagePlayTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator RegionalAudio()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<ShoreView>();
+        var sources=view.GetComponents<AudioSource>();
+        foreach(string id in new[]{"River","Bamboo","Pass","Rain","Festival"})
+        {
+            var loop=System.Array.Find(sources,s=>s.clip && s.clip.name==id);
+            Assert.NotNull(loop,id);
+            Assert.True(loop.loop);
+            Assert.GreaterOrEqual(loop.clip.length,8);
+        }
+        view.SendMessage("OnApplicationFocus",false);
+        foreach(var source in sources) Assert.True(source.mute);
+        view.SendMessage("OnApplicationFocus",true);
+    }
+
     [UnityTest] public IEnumerator WalkBehindWorkshop()
     {
         var store=new FileStore(root);
@@ -67,6 +85,21 @@ public class VillagePlayTests : IsolatedProfile
         Assert.AreEqual("Village",art.mainTexture.name);
         Assert.AreEqual(2048,art.mainTexture.width);
         Assert.AreEqual(2048,art.mainTexture.height);
+        using(var ground=new VertexHelper())
+        {
+            typeof(ShoreArt).GetMethod("OnPopulateMesh",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,
+                null,new[]{typeof(VertexHelper)},null).Invoke(art,new object[]{ground});
+            UIVertex v=default;
+            int textured=0;
+            for(int i=0;i<ground.currentVertCount;i++)
+            {
+                ground.PopulateUIVertex(ref v,i);
+                if(v.uv0.x<.5f && v.uv0.y>.17f && v.uv0.y<.50f) textured++;
+            }
+            Assert.Greater(textured,0,"Sols régionaux absents du maillage");
+            Assert.Less(ground.currentVertCount,65000);
+        }
         void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
         view.Visit((2,2)); Click("Move"); Click("Plot2");
         CollectionAssert.AreEqual(new[]{6,5,4},store.Load().Profile.life.plots);

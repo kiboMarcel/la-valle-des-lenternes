@@ -2,7 +2,8 @@
 param([Parameter(Mandatory)][string]$Serial,
       [ValidateRange(5,3600)][int]$Seconds=600,
       [ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Name='C05',
-      [switch]$Walk)
+      [switch]$Walk,
+      [ValidateRange(200,900)][int]$PollMs=700)
 $ErrorActionPreference='Stop'
 $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 $package='com.koffi.valleelanternes.testp06'
@@ -71,7 +72,7 @@ do {
     }
     $warmup=$false
     if($clock.Elapsed.TotalSeconds -gt $Seconds+20){throw 'Durée insuffisante de la trace'}
-    Start-Sleep -Milliseconds 700
+    Start-Sleep -Milliseconds $PollMs
 } while($stamps.Count -lt 2 -or ($last-$stamps[0])/1e9 -lt $Seconds)
 AssertForeground
 if($stamps.Count -lt 2){throw 'Mesure insuffisante'}
@@ -85,6 +86,7 @@ $report=[ordered]@{
     duree_s=[math]::Round(($last-$stamps[0])/1e9,3)
     intervalles=$intervals.Count
     ruptures=$missed
+    attente_ms=$PollMs
     gestes=$gestures
     maximum_echantillonne_pss_Kio=$peak
     p95_ms=$intervals[[math]::Ceiling(.95*$intervals.Count)-1]
