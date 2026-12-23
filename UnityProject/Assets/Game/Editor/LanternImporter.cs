@@ -16,7 +16,8 @@ public sealed class LanternImporter : AssetPostprocessor
         importer.mipmapEnabled=false;
         importer.wrapMode=TextureWrapMode.Clamp;
         importer.isReadable=true;
-        importer.maxTextureSize=assetPath==Source || assetPath.EndsWith("CAST01.png")?512:1024;
+        importer.maxTextureSize=assetPath==Source || assetPath.EndsWith("CAST01.png") ||
+            assetPath.EndsWith("WALK01.png")?512:1024;
     }
     void OnPostprocessTexture(Texture2D texture)
     {

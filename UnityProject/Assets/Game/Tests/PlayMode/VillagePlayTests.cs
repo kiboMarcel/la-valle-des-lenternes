@@ -28,22 +28,30 @@ public class VillagePlayTests : IsolatedProfile
         view.SendMessage("OnApplicationFocus",true);
     }
 
-    [UnityTest] public IEnumerator WalkBehindWorkshop()
+    [UnityTest] public IEnumerator WalkBehindStructures()
+    {
+        for(int id=1;id<=3;id++) yield return CheckStructure(id);
+    }
+
+    IEnumerator CheckStructure(int id)
     {
         var store=new FileStore(root);
-        Assert.True(store.Save(new Profile {revision=10,dock=true,examined=true,memory=true,
-            answer=1,lit=true,workshop=true,sora=true,m2=true,l2=true,x=19,y=6}));
+        var anchor=Shore.Anchor(id);
+        int row=anchor.y-1;
+        Assert.True(store.Save(new Profile {revision=100*id,dock=true,examined=true,memory=true,
+            answer=1,lit=true,workshop=true,sora=true,m2=true,l2=true,pavilion=true,stone=true,
+            x=anchor.x-3,y=row}));
         yield return SceneManager.LoadSceneAsync("World");
         yield return null;
         var view=Object.FindFirstObjectByType<ShoreView>();
         var art=Object.FindFirstObjectByType<ShoreArt>();
-        foreach(int x in new[]{22,23,22})
+        foreach(int x in new[]{anchor.x,anchor.x+1,anchor.x})
         {
             int delta=x-view.Map.Position.x;
             view.Steer(new Vector2(64,-32)*Mathf.Sign(delta));
             view.Advance(Mathf.Abs(delta)*Mathf.Sqrt(5120)/256);
             view.Steer(Vector2.zero);
-            Assert.AreEqual((x,6),view.Map.Position);
+            Assert.AreEqual((x,row),view.Map.Position);
             // En mode sans GPU le CanvasRenderer peut être absent.
             using var vertices=new VertexHelper();
             var populate=typeof(ShoreArt).GetMethod("OnPopulateMesh",
@@ -56,18 +64,54 @@ public class VillagePlayTests : IsolatedProfile
             {
                 vertices.PopulateUIVertex(ref vertex,i);
                 var uv=vertex.uv0;
-                // Atelier réparé au milieu de BUILD01, Nao dans la planche inférieure droite.
-                if(uv.x>.16f && uv.x<.335f && uv.y>.67f && uv.y<.85f) roof=i;
-                if(uv.x>.5f && uv.y<.34f) actor=i;
+                if(uv.x>(id-1)/6f && uv.x<id/6f && uv.y>.67f && uv.y<.85f) roof=i;
+                if(uv.x>.5f && uv.y<.3335f) actor=i;
             }
             Assert.GreaterOrEqual(roof,0);
             Assert.Greater(actor,roof);
             vertices.PopulateUIVertex(ref vertex,actor);
             Assert.AreEqual(255,vertex.color.a);
             vertices.PopulateUIVertex(ref vertex,roof);
-            if(x==22) Assert.Less((int)vertex.color.a,255);
+            if(x==anchor.x) Assert.Less((int)vertex.color.a,255);
             else Assert.AreEqual(255,vertex.color.a);
         }
+    }
+
+    [UnityTest] public IEnumerator ResidentFrames()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var art=Object.FindFirstObjectByType<ShoreArt>();
+        var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var draw=typeof(ShoreArt).GetMethod("DrawResidentStep",flags);
+        Assert.NotNull(draw,"Poses de marche des habitants absentes");
+        var field=typeof(ShoreArt).GetField("mesh",flags);
+        var previous=field.GetValue(art);
+        using var vertices=new VertexHelper();
+        try
+        {
+            field.SetValue(art,vertices);
+            for(int id=1;id<=5;id++)
+            {
+                var frames=new System.Collections.Generic.HashSet<float>();
+                for(int frame=0;frame<3;frame++)
+                {
+                    vertices.Clear();
+                    draw.Invoke(art,new object[]{id,frame,false});
+                    Assert.AreEqual(4,vertices.currentVertCount);
+                    UIVertex v=default;
+                    for(int j=0;j<4;j++)
+                    {
+                        vertices.PopulateUIVertex(ref v,j);
+                        Assert.That(v.uv0.x,Is.InRange(.5f,.75f));
+                        Assert.That(v.uv0.y,Is.InRange(683/2048f,.5f));
+                    }
+                    frames.Add(v.uv0.y);
+                }
+                Assert.AreEqual(3,frames.Count);
+            }
+        }
+        finally { field.SetValue(art,previous); }
     }
 
     [UnityTest] public IEnumerator VillageAndMemories()

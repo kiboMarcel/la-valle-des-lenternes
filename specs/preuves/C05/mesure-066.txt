@@ -1,0 +1,4 @@
+WORLD_READY
+Main Thread TimeNanoseconds samples=300 total=9934665291 peak=37226481
+GPU Frame Time TimeNanoseconds samples=300 total=9125215966 peak=42350301
+WORLD_MESH frames=300 builds=95 ticks=3738324 frequency=10000000

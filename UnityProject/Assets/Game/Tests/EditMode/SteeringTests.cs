@@ -4,6 +4,26 @@ using System;
 
 public class SteeringTests
 {
+    [Test] public void SolidBuildingsFromAllSides()
+    {
+        var s=new Shore {Zones=3};
+        for(int id=1;id<=3;id++)
+        for(int lane=0;lane<2;lane++)
+        {
+            var a=Shore.Anchor(id);
+            void Approach(int x,int y,int dx,int dy)
+            {
+                s.Restore(x,y);
+                s.Move(64*(dx-dy),-32*(dx+dy),3);
+                Assert.AreEqual((x,y),s.Position);
+                Assert.LessOrEqual(Math.Abs(s.X-x)+Math.Abs(s.Y-y),.321);
+            }
+            Approach(a.x-1,a.y+lane,1,0);
+            Approach(a.x+2,a.y+lane,-1,0);
+            Approach(a.x+lane,a.y-1,0,1);
+            Approach(a.x+lane,a.y+2,0,-1);
+        }
+    }
     [Test] public void ProjectedSpeed()
     {
         Assert.AreEqual(3,Shore.PixelsPerDp(0));

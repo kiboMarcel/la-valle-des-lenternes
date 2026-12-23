@@ -27,15 +27,46 @@ namespace Valley.Presentation
             mesh.AddTriangle(n,n+2,n+3);
         }
 
-        void Resident(int id)
+        // Coordonnées dans WALK01, en pixels de la planche originale 1536 × 1024.
+        static readonly int[] StepCenters={178,467,751,1034,1364};
+        static readonly int[] StepFeet={305,650,991};
+        void DrawResidentStep(int id,int frame,bool left)
         {
+            int center=StepCenters[id-1];
+            int half=id==5?144:124;
+            float top=StepFeet[frame]-309;
+            float height=id==4?64:id==5?86:107;
+            float width=height*(2*half)/320;
+            Picture(new Rect(1024,683,512,341),(center-half)/1536f,Mathf.Max(2,top)/1024,
+                (center+half)/1536f,(StepFeet[frame]+11)/1024f,width,height,id>=4?6:4,left);
+        }
+
+        void Resident(int id,bool crossing=false)
+        {
+            var anchor=origin;
+            float phase=(Time.unscaledTime+id*2.73f)%14;
+            bool left=phase>=7;
+            float elapsed=phase%7;
+            bool roaming=View.SceneId==0 && !View.Open && (anchor-View.Actor).sqrMagnitude>110*110;
+            bool walking=crossing || (roaming && elapsed<.8f);
+            if(roaming)
+            {
+                float offset=Mathf.Lerp(-17,17,Mathf.Clamp01(elapsed/.8f))*(left?-1:1);
+                origin+=new V(offset,-offset*.5f);
+            }
+            Oval(0,0,22,7,0x647453);
+            if(walking)
+            {
+                int step=(int)((crossing?Time.unscaledTime:elapsed)*10)%4;
+                DrawResidentStep(id,step==3?1:step,!crossing && left);
+                origin=anchor;
+                return;
+            }
             float size=id==4?84:id==5?78:103;
             float x=id%3/3f,y=id/3*.5f;
-            Oval(0,0,22,7,0x647453);
-            float beat=Time.unscaledTime*(id>=4?2.3f:1.6f)+id*1.7f;
-            float lift=(1+Mathf.Sin(beat))*(id>=4?1.45f:.85f);
             Picture(new Rect(512,0,512,341),x+.005f,y+.002f,x+1f/3-.005f,y+.498f,
-                size,size+lift,id==4?10:5,origin.x>View.Actor.x);
+                size,size,id==4?10:5,origin.x>View.Actor.x);
+            origin=anchor;
         }
 
         bool facingLeft,facingAway;

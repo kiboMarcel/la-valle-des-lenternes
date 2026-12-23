@@ -1,6 +1,6 @@
 # Mesure externe conservatrice sur Pixel 6 en mode Incarner, écran 1080 × 2400.
 # Les temps comprennent ADB et le transfert des captures du jeu.
-param([Parameter(Mandatory)][string]$Serial)
+param([Parameter(Mandatory)][string]$Serial,[switch]$Marker,[switch]$EarlyPause)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
@@ -40,18 +40,37 @@ for($i=1;$i -le 5;$i++){
     ReadPhone "am force-stop $pkg" | Out-Null
     Start-Sleep -Milliseconds 800
     $timer=[Diagnostics.Stopwatch]::StartNew()
-    ReadPhone "am start -W -n $pkg/com.unity3d.player.UnityPlayerActivity" | Out-Null
-    while(!(Visible $false)){
-        if($timer.Elapsed.TotalSeconds -gt 15){throw 'HUD non détecté'}
-        Start-Sleep -Milliseconds 80
+    $launch="am start -W -n $pkg/com.unity3d.player.UnityPlayerActivity"
+    if($Marker){
+        $epoch=[long](ReadPhone "date +%s%3N; $launch" | Select-Object -First 1)
+    } else { ReadPhone $launch | Out-Null }
+    $hud=$null
+    if($EarlyPause){
+        while($timer.ElapsedMilliseconds -lt 3350){Start-Sleep -Milliseconds 10}
+    } else {
+        while(!(Visible $false)){
+            if($timer.Elapsed.TotalSeconds -gt 15){throw 'HUD non détecté'}
+            Start-Sleep -Milliseconds 80
+        }
+        $hud=$timer.ElapsedMilliseconds
     }
-    $hud=$timer.ElapsedMilliseconds
     if(!(InGame)){throw 'Premier plan perdu'}
+    $tap=$timer.ElapsedMilliseconds
     ReadPhone 'input tap 940 225' | Out-Null
     while(!(Visible $true)){
         if($timer.Elapsed.TotalSeconds -gt 20){throw 'Ouverture de pause non confirmée'}
     }
     $row=[pscustomobject]@{essai=$i;hud_ms=$hud;pause_confirmee_ms=$timer.ElapsedMilliseconds}
+    if($EarlyPause){$row | Add-Member -NotePropertyName commande_ms -NotePropertyValue $tap}
+    if($Marker){
+        $procId=ReadPhone "pidof $pkg"
+        if($procId -notmatch '^\d+$'){throw 'Processus de test introuvable'}
+        $line=ReadPhone "logcat -d -v epoch --pid=$procId -s ValleyC05:I" | Select-String WORLD_READY | Select-Object -Last 1
+        if("$line" -notmatch '^\s*(\d+)\.(\d{3})'){throw 'Marqueur absent'}
+        $ready=([long]$Matches[1]*1000+[int]$Matches[2])-$epoch
+        if($ready -lt 0 -or $ready -gt $row.pause_confirmee_ms){throw 'Horodatage incohérent'}
+        $row | Add-Member -NotePropertyName ready_ms -NotePropertyValue $ready
+    }
     $row | Export-Csv -Path $log -NoTypeInformation -Append
     $row
     if(!(InGame)){throw 'Premier plan perdu'}

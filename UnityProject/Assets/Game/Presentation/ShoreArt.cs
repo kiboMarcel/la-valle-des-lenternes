@@ -134,6 +134,7 @@ namespace Valley.Presentation
         {
             vh.Clear();
             if(!View) return;
+            long started=DeviceSample.Active?System.Diagnostics.Stopwatch.GetTimestamp():0;
             mesh=vh;
             bright=false;
             shade=Tints[View.LocalLight];
@@ -248,6 +249,11 @@ namespace Valley.Presentation
                 }
             }
             DrawEncounter();
+            if(started!=0)
+            {
+                DeviceSample.MeshTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-started;
+                DeviceSample.MeshCount++;
+            }
         }
     }
 }

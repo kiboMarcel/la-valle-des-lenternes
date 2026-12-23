@@ -129,6 +129,8 @@ namespace Valley.Presentation
             MakeScrollable(description);
             MakeScrollable(body);
             RestoreSession();
+            if(UnityEngine.Application.identifier=="com.koffi.valleelanternes.testp06")
+                gameObject.AddComponent<DeviceSample>();
         }
 
         bool nativeBack;

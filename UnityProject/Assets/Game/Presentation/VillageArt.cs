@@ -77,7 +77,7 @@ namespace Valley.Presentation
                 case 1:
                     Box(60,0,148,16,accent); Box(70,-28,10,34,Wood); Box(188,-28,10,34,Wood);
                     origin+=new V(-148+progress*275,16+Mathf.Abs(Mathf.Sin(time*6))*5);
-                    Cat(); break;
+                    Resident(4,progress>0 && progress<1); break;
                 case 2:
                     Resident(1);
                     origin+=new V(120+Mathf.Sin(time)*25,96);
