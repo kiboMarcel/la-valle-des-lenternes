@@ -16,8 +16,8 @@ public static class AndroidBuild
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new BuildFailedException("Sélectionnez Android avant de lancer le build.");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-        PlayerSettings.bundleVersion = "0.6.6";
-        PlayerSettings.Android.bundleVersionCode = 13;
+        PlayerSettings.bundleVersion = "0.6.7";
+        PlayerSettings.Android.bundleVersionCode = 14;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.koffi.valleelanternes");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

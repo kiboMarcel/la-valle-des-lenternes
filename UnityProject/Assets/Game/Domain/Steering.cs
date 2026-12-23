@@ -44,6 +44,31 @@ namespace Valley.Domain
             return true;
         }
 
+        // Consommer un sous-pas latéralement si seul le rayon accroche le coin.
+        bool EaseCorner(double dx,double dy)
+        {
+            bool horizontal=Math.Abs(dx)>Math.Abs(dy);
+            double step=horizontal?dx:dy, drift=horizontal?dy:dx;
+            if(Math.Abs(drift)>Math.Abs(step)*.1) return false;
+            double side=horizontal?Y:X;
+            int front=Index((horizontal?X:Y)+step+Math.Sign(step)*Radius);
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                int edge=Index(side+sign*Radius);
+                int id=Building(horizontal?(front,edge):(edge,front));
+                if(id==0) continue;
+                var a=Anchor(id);
+                double center=(horizontal?a.y:a.x)+.5;
+                if((center-side)*sign<=1) continue;
+                double shift=-sign*Math.Abs(step);
+                double x=horizontal?X:X+shift,y=horizontal?Y+shift:Y;
+                if(!Clear(x,y)) return false;
+                X=x; Y=y;
+                return true;
+            }
+            return false;
+        }
+
         public void Move(double u,double v,double seconds)
         {
             if(seconds<=0 || (u==0 && v==0)) return;
@@ -53,6 +78,7 @@ namespace Valley.Domain
             for(int i=0;i<steps;i++)
             {
                 if(Clear(X+x,Y+y)) { X+=x; Y+=y; }
+                else if(EaseCorner(x,y)) continue;
                 else if(x!=0 && Clear(X+x,Y)) X+=x;
                 else if(y!=0 && Clear(X,Y+y)) Y+=y;
                 else break;

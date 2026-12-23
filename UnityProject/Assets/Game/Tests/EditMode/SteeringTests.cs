@@ -4,6 +4,27 @@ using System;
 
 public class SteeringTests
 {
+    [Test] public void BrushPastBuildingCorners()
+    {
+        var s=new Shore {Zones=3};
+        for(int id=1;id<=3;id++)
+        foreach(int dx in new[]{-1,1})
+        foreach(int dy in new[]{-1,1})
+        foreach(bool horizontal in new[]{true,false})
+        {
+            var a=Shore.Anchor(id);
+            int x=a.x+(dx>0?-1:2),y=a.y+(dy>0?-1:2);
+            s.Restore(x,y);
+            void Walk(int u,int v,double t)=>s.Move(64*(u-v),-32*(u+v),t);
+            Walk(horizontal?0:dx,horizontal?dy:0,.46);
+            for(int i=0;i<90;i++)
+            {
+                Walk(horizontal?dx:0,horizontal?0:dy,1.0/30);
+                Assert.IsFalse(s.Blocked.Contains(s.Position));
+            }
+            Assert.AreEqual(horizontal?(x+3*dx,y):(x,y+3*dy),s.Position);
+        }
+    }
     [Test] public void SolidBuildingsFromAllSides()
     {
         var s=new Shore {Zones=3};
