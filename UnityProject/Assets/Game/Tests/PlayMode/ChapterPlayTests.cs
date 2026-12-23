@@ -10,6 +10,36 @@ using Valley.Presentation;
 
 public class ChapterPlayTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator FinalChoicesAndScrolling()
+    {
+        var store=new FileStore(root);
+        Assert.True(store.Save(new Profile {revision=1,dock=true,examined=true,memory=true,answer=1,
+            lit=true,village=true,sora=true,workshop=true,m2=true,l2=true,pavilion=true,stone=true,m3=true,yui=true}));
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<ShoreView>();
+        view.Visit((24,27));
+        yield return null;
+        var scroll=GameObject.Find("Détails").GetComponent<ScrollRect>();
+        var text=scroll.content.GetComponent<Text>();
+        var original=text.text;
+        var button=GameObject.Find("Action").GetComponent<Button>();
+        var y=button.transform.position.y;
+        text.fontSize=56;
+        text.text=string.Join("\n",new[]{original,original,original,original});
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height);
+        scroll.verticalNormalizedPosition=0;
+        yield return null;
+        Assert.Greater(scroll.content.anchoredPosition.y,0);
+        Assert.AreEqual(y,button.transform.position.y,.1f);
+        Assert.True(GameObject.Find("Fermer").activeInHierarchy);
+        GameObject.Find("Alternative").GetComponent<Button>().onClick.Invoke();
+        button.onClick.Invoke();
+        Assert.AreEqual(2,store.Load().Profile.ending);
+    }
+
     [UnityTest] public IEnumerator EightPositions()
     {
         var store=new FileStore(root);

@@ -27,6 +27,7 @@ public class ShorePlayTests : IsolatedProfile
         Click("Village");
         v.Drag(new Vector2(200,80));
         Click("Incarner");
+        Click("MapMenu");
         Click("Guide");
         Assert.AreEqual(reached,v.Actor);
         v.Steer(new Vector2(65,0));
@@ -128,6 +129,25 @@ public class ShorePlayTests : IsolatedProfile
             view.SendMessage("OnApplicationFocus",true,SendMessageOptions.DontRequireReceiver);
             Send(6,.3f,Phase.Ended);
             yield return null;
+            yield return null;
+            GameObject.Find("Pause").GetComponent<Button>().onClick.Invoke();
+            Send(7,.45f,Phase.Began);
+            yield return null;
+            GameObject.Find("Contemplate").GetComponent<Button>().onClick.Invoke();
+            Send(7,.45f,Phase.Ended);
+            yield return null;
+            Assert.True(view.Gazing,"Le contact initial ne doit pas quitter la contemplation");
+            yield return null;
+            yield return null;
+            var before=view.Actor;
+            Send(8,.5f,Phase.Began);
+            yield return null;
+            Send(8,.75f,Phase.Moved);
+            yield return null;
+            Send(8,.75f,Phase.Ended);
+            yield return null;
+            Assert.False(view.Gazing);
+            Assert.AreEqual(before,view.Actor);
         }
         finally
         {

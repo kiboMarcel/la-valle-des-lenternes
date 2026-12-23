@@ -21,7 +21,7 @@ namespace Valley.Bootstrap
             {
                 string root=TestDirectory??Path.Combine(UnityEngine.Application.persistentDataPath,"rive");
                 var session=new GameSession(new FileStore(root));
-                gameObject.AddComponent<ShoreView>().Setup(new LocalCounter(CounterKey),session);
+                gameObject.AddComponent<ShoreView>().Setup(session);
             }
         }
     }

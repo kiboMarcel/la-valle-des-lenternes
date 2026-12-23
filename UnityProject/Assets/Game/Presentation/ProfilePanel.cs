@@ -6,7 +6,6 @@ namespace Valley.Presentation
 {
     public sealed partial class ShoreView
     {
-        UnityEngine.UI.Image filesButton;
         bool picking;
         void FilesPage(string info)
         {

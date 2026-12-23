@@ -83,8 +83,6 @@ namespace Valley.Presentation
                 if(session.CanArchive) close.text=id=="Archivage"?"Annuler":"Archiver et recommencer";
             }
             else if(id=="Sac") description.text=Amounts(state.stock)+"\nMaximum de 99 par ressource.";
-            else if(id=="Pause")
-                description.text="La vallée   /   Prototype 06\nRévision "+state.revision;
             else if(id=="Ponton")
             {
                 if(DockBuilt) description.text="Le reflet argenté";
@@ -140,6 +138,7 @@ namespace Valley.Presentation
             order=null;
             var before=session.State;
             bool accepted=session.Execute(cmd);
+            if(accepted && vibration && UnityEngine.Application.isMobilePlatform) Handheld.Vibrate();
             stockLabel.text=Amounts(session.State.stock);
             if(session.Pending) { Show("Sauvegarde"); return; }
             if(accepted && cmd.Building!="B01")

@@ -41,7 +41,7 @@ namespace Valley.Presentation
             Page("La fête","Les habitants se retrouvent sur la place. Les lanternes s’allument en musique.");
             Center=Project((6,6))+Vector2.down*120;
             sceneId=9; sceneLight=2;
-            music.PlayOneShot(bells);
+            effects.PlayOneShot(bells);
         }
 
         bool SideInteraction(string id)
@@ -68,7 +68,7 @@ namespace Valley.Presentation
             if(id=="Clairière")
             {
                 info=!Story.l2?"Suspendez le carillon.":Life.Has(5)?"Air de flûte découvert.":"Revenez de nuit. Changez l’heure dans Village +.";
-                if(changed) music.PlayOneShot(flute);
+                if(changed) effects.PlayOneShot(flute);
             }
             if(id=="Statue") info=!Story.l2?"Le carillon réveillera les statues.":(Life.Rewards&8)!=0?"Les deux statues figurent au carnet.":"Un premier croquis. Trouvez l’autre statue.";
             if(id=="Haku") info=(Life.Rewards&16)!=0?"Les pas de Haku deviennent des fleurs.":"Retrouvez Haku à la rivière et au col.";
@@ -96,7 +96,7 @@ namespace Valley.Presentation
                 if(k==5) Party();
                 else
                 {
-                    if(k==2) music.PlayOneShot(flute);
+                    if(k==2) effects.PlayOneShot(flute);
                     body.text=k==3?"Croquis des deux statues de la vallée.":Rewards[k]+" · Souvenir acquis.";
                     if(k==3) { sceneId=10; sceneLight=1; }
                 }
@@ -169,7 +169,7 @@ namespace Valley.Presentation
                 return;
             }
             if(!replay) session.ResolveEvent(id,true);
-            if(id==5) music.PlayOneShot(bells);
+            if(id==5) effects.PlayOneShot(bells);
             body.text=Events[id]+" · "+(variant?"Souvenir rejoué.":"Vignette ajoutée au carnet.");
             foreach(var o in options) o.gameObject.SetActive(false);
             Refresh();
@@ -200,6 +200,9 @@ namespace Valley.Presentation
             gameObject.AddComponent<AudioListener>();
             music=gameObject.AddComponent<AudioSource>();
             music.loop=true;
+            music.mute=!tracks;
+            effects=gameObject.AddComponent<AudioSource>();
+            effects.mute=!sounds;
             bells=Tune("Carillon",new[]{523,659,784,659,523,0,392,0});
             flute=Tune("Clairière",new[]{392,440,523,587,659,587,523,0});
             if(Life.music!=0) StartMusic(Life.music);

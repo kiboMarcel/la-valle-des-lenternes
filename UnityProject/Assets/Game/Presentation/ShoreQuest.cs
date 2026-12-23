@@ -88,11 +88,6 @@ namespace Valley.Presentation
             }
             else if(id=="Motif du ponton")
                 description.text="Mina grave la poutre. Un motif de vagues décore désormais le ponton.";
-            else if(id=="Pause")
-            {
-                option=Story.calm?"Mode calme activé":"Activer le mode calme";
-                secondary=()=>{ session.ToggleCalm(); Show("Pause"); };
-            }
             else if(id=="Mina" && Story.memory && Reply==0)
             {
                 description.text="J’ai gardé une planche de chaque maison. Écoute comme elles sonnent différemment.";
@@ -154,8 +149,8 @@ namespace Valley.Presentation
             second.gameObject.SetActive(secondary!=null);
             second.GetComponentInChildren<Text>().text=option??"";
             ((RectTransform)description.transform.parent).anchoredPosition=new Vector2(0,secondary!=null?550:474);
-            description.rectTransform.sizeDelta=new Vector2(954,secondary!=null?176:normalHeight);
-            description.fontSize=secondary!=null?37:40;
+            ((RectTransform)description.transform.parent).sizeDelta=new Vector2(972,secondary!=null?176:normalHeight);
+            RegisterText(description,secondary!=null?37:40);
             Refresh();
         }
 

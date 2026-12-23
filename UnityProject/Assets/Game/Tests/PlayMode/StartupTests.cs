@@ -8,8 +8,53 @@ using Valley.Bootstrap;
 
 public class StartupTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator SafePortraitLayouts()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        var safe=GameObject.Find("Zone sûre").GetComponent<RectTransform>();
+        var parent=(RectTransform)safe.parent;
+        var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var apply=view.GetType().GetMethod("ApplySafeArea",flags);
+        var container=new GameObject("Format simulé",typeof(RectTransform)).GetComponent<RectTransform>();
+        container.SetParent(parent,false);
+        safe.SetParent(container,false);
+        var corners=new Vector3[4];
+        var menu=GameObject.Find("MapMenu").GetComponent<Button>();
+        menu.onClick.Invoke();
+        foreach(int height in new[]{1920,2340,2400})
+        foreach(int percent in new[]{100,150})
+        {
+            container.sizeDelta=new Vector2(1080,height);
+            var area=new Rect(60,45,1000,height-130);
+            apply.Invoke(view,new object[]{new Vector2Int(1080,height),area});
+            view.GetType().GetField("percent",flags).SetValue(view,percent);
+            foreach(var label in safe.GetComponentsInChildren<Text>())
+            {
+                var font=(System.Collections.Generic.Dictionary<Text,int>)view.GetType().GetField("baseSizes",flags).GetValue(view);
+                view.GetType().GetMethod("ApplyText",flags).Invoke(view,new object[]{label,font[label]});
+            }
+            Canvas.ForceUpdateCanvases();
+            foreach(var button in safe.GetComponentsInChildren<Button>())
+            {
+                var rect=(RectTransform)button.transform;
+                rect.GetWorldCorners(corners);
+                foreach(var point in corners)
+                {
+                    var p=(Vector2)container.InverseTransformPoint(point)+container.sizeDelta/2;
+                    Assert.That(p.x,Is.InRange(area.xMin-.1f,area.xMax+.1f),button.name);
+                    Assert.That(p.y,Is.InRange(area.yMin-.1f,area.yMax+.1f),button.name);
+                }
+                Assert.GreaterOrEqual(Mathf.Min(rect.rect.width,rect.rect.height)*safe.localScale.x,126,button.name);
+            }
+        }
+        safe.SetParent(parent,false);
+        Object.Destroy(container.gameObject);
+    }
+
     [UnityTest]
-    public IEnumerator BootOpensWorldAndClickUpdatesLabel()
+    public IEnumerator BootOpensWorldAndStorageStaysIsolated()
     {
         string key = "test." + System.Guid.NewGuid();
         Startup.CounterKey = key;
@@ -20,9 +65,18 @@ public class StartupTests : IsolatedProfile
                 yield return null;
             Assert.AreEqual("World", SceneManager.GetActiveScene().name);
             GameObject.Find("Pause").GetComponent<Button>().onClick.Invoke();
-            var button = GameObject.Find("Increment").GetComponent<Button>();
-            button.onClick.Invoke();
-            Assert.AreEqual("Compteur : 1", button.GetComponentInChildren<Text>().text);
+            Assert.IsNull(GameObject.Find("Increment"));
+            void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
+            Click("Settings");
+            Assert.NotNull(GameObject.Find("TextSize"));
+            Click("RetourVillage");
+            Click("MapMenu");
+            Assert.NotNull(GameObject.Find("Guide"));
+            Click("MapMenu");
+            Assert.IsNull(GameObject.Find("Guide"));
+            var counter=new Valley.Infrastructure.LocalCounter(key);
+            counter.Increment();
+            Assert.AreEqual(1,counter.Value);
             Assert.AreEqual(1, PlayerPrefs.GetInt(key));
         }
         finally

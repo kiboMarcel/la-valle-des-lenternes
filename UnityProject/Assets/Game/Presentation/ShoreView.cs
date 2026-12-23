@@ -24,10 +24,9 @@ namespace Valley.Presentation
 
         Canvas canvas;
         RectTransform safe,sheet;
-        Text hint,title,description,increment;
+        Text hint,title,description;
         Image village,incarnate;
         ShoreArt art;
-        ICounter counter;
         Vector2 steering;
         Vector2 ProjectedPosition=>new Vector2((float)(64*(Map.X-Map.Y)),(float)(-32*(Map.X+Map.Y)));
         readonly Color32 ink=new Color32(24,48,53,255), cream=new Color32(255,243,211,255),
@@ -37,7 +36,7 @@ namespace Valley.Presentation
             ["Lanterne"]="La mèche a disparu. Le courant l’a emportée.",
             ["Mina"]="La charpentière examine les planches du ponton.",
             ["Parcelle"]="Terrain libre pour un futur bâtiment.",
-            ["Pause"]="La rive   /   Prototype 02"
+            ["Pause"]="La vallée"
         };
 
         RectTransform Box(Transform parent,string id,float x,float y,float w,float h,Color color,float anchor=0)
@@ -61,6 +60,7 @@ namespace Valley.Presentation
             t.color=color;
             t.text=value;
             t.raycastTarget=false;
+            RegisterText(t,size);
             return t;
         }
 
@@ -75,10 +75,10 @@ namespace Valley.Presentation
             return r.GetComponent<Image>();
         }
 
-        public void Setup(ICounter storage,GameSession game)
+        public void Setup(GameSession game)
         {
             session=game;
-            counter=storage;
+            ReadPreferences();
             new GameObject("Input",typeof(EventSystem),typeof(InputSystemUIInputModule));
             canvas=new GameObject("Rive",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)).GetComponent<Canvas>();
             canvas.renderMode=RenderMode.ScreenSpaceOverlay;
@@ -100,25 +100,16 @@ namespace Valley.Presentation
             Fit();
             stockLabel=Label(Box(safe,"Stock",-110,-99,792,144,ink,1),"",40,cream);
             ButtonAt(safe,"Pause","Pause",398,-99,218,()=>Show("Pause"),1);
-            hint=Label(Box(safe,"Objectif",0,-251,1014,134,ink,1),"Touchez Tom, le chat près de Nao.",40,gold);
+            hint=Label(Box(safe,"Objectif",-80,-251,854,144,ink,1),"Touchez Tom, le chat près de Nao.",40,gold);
+            ButtonAt(safe,"ToggleGoal","▲",435,-251,144,ToggleGoal,1);
             village=ButtonAt(safe,"Village","Village",-382,103,250,()=>Mode(true));
             incarnate=ButtonAt(safe,"Incarner","Incarner",-120,103,260,()=>Mode(false));
             ButtonAt(safe,"Carnet","Carnet",145,103,244,()=>Show("Carnet"));
             ButtonAt(safe,"Sac","Sac",393,103,228,()=>Show("Sac"));
-            ButtonAt(safe,"Recentrer","Recentrer",-336,266,342,Recenter);
-            ButtonAt(safe,"Guide","Où aller ?",0,266,304,Guide);
-            ButtonAt(safe,"Moins","−",248,266,160,()=>Zoom(Scale-.15f));
-            ButtonAt(safe,"Plus","+",427,266,160,()=>Zoom(Scale+.15f));
+            BuildMapMenu();
             sheet=Box(safe,"Fiche",0,390,1050,780,ink);
             title=Label(Box(sheet,"Titre",0,704,990,110,Color.clear),"",55,gold);
             description=Label(Box(sheet,"Détails",0,474,972,322,Color.clear),"",40,cream);
-            var count=ButtonAt(sheet,"Increment","",0,230,760,()=>{
-                counter.Increment();
-                increment.text="Compteur : "+counter.Value;
-            });
-            increment=count.GetComponentInChildren<Text>();
-            filesButton=ButtonAt(sheet,"Files","Sauvegarde",0,862,820,()=>FilesPage("Transférer la partie avec un fichier JSON."));
-            filesButton.gameObject.SetActive(false);
             action=ButtonAt(sheet,"Action","",0,230,966,Confirm).GetComponent<Button>();
             actionLabel=action.GetComponentInChildren<Text>();
             ButtonAt(sheet,"Fermer","Fermer",0,76,760,()=>{
@@ -135,15 +126,11 @@ namespace Valley.Presentation
             BuildQuestUI();
             BuildPuzzleUI();
             BuildLifeUI();
+            MakeScrollable(description);
+            MakeScrollable(body);
             RestoreSession();
         }
 
-        void Fit()
-        {
-            var area=Screen.safeArea;
-            safe.anchorMin=new Vector2(0,area.yMin/Screen.height);
-            safe.anchorMax=new Vector2(1,area.yMax/Screen.height);
-        }
         bool nativeBack;
         volatile bool backRequested;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -214,6 +201,7 @@ namespace Valley.Presentation
             if(session.Locked || session.Pending) return;
             CancelInput();
             Village=overhead;
+            CloseMap();
             sheet.gameObject.SetActive(false);
             Map.Path.Clear();
             steering=Vector2.zero;
@@ -230,9 +218,11 @@ namespace Valley.Presentation
         void Show(string id)
         {
             CancelInput();
+            CloseMap();
             if(PanelOpen && id!="Sauvegarde") return;
             if(id=="Sauvegarde") HidePanel();
             if(session.Round!=null || session.Board!=null) return;
+            if(id=="Pause" && !session.Locked && !session.Pending) { PausePage(); return; }
             if(id=="Sora") session.MeetSora();
             if(id=="Stèle") session.ReadStone();
             if(id=="Yui") session.MeetYui();
@@ -243,15 +233,13 @@ namespace Valley.Presentation
             sheet.gameObject.SetActive(true);
             title.text=id;
             description.text=Details.TryGetValue(id,out string info)?info:"Un repère de la rive.";
-            increment.transform.parent.gameObject.SetActive(id=="Pause");
-            filesButton.gameObject.SetActive(id=="Pause");
-            increment.text="Compteur : "+counter.Value;
             ConfigureSheet(id);
             beamButton.gameObject.SetActive(id=="Ponton" && Story.lit && !Story.life.Has(3));
             Refresh();
         }
         public void Back()
         {
+            if(mapMenu.gameObject.activeSelf) { CloseMap(); return; }
             if(gazing) { ExitGaze(); return; }
             if(PanelOpen) { HidePanel(); return; }
             if(session.Board!=null) { ClosePuzzle(); return; }
@@ -400,14 +388,22 @@ namespace Valley.Presentation
             PollFile();
             if(gazing)
             {
-                if(backRequested || FingerTouch.activeTouches.Count>0 || Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)
-                { backRequested=false; ExitGaze(); }
+                bool contact=FingerTouch.activeTouches.Count>0 ||
+                    Mouse.current!=null && Mouse.current.leftButton.isPressed;
+                if(!contact) gazeReady=true;
+                if(backRequested || Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame ||
+                    gazeReady && contact)
+                {
+                    backRequested=false;
+                    ExitGaze();
+                }
                 return;
             }
             TickFishing(Time.unscaledDeltaTime);
             AnimateRegions();
             if(zoomDue>0 && Time.unscaledTime>=zoomDue && !Open) SaveLocation();
             Fit();
+            UpdateHelp();
             if(backRequested||(!nativeBack && Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame))
             {
                 backRequested=false;

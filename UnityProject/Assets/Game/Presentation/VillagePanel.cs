@@ -31,7 +31,7 @@ namespace Valley.Presentation
         {
             var clock=ButtonAt(safe,"Life","", -236,-406,542,Home,1);
             clockText=clock.GetComponentInChildren<Text>();
-            clockText.fontSize=37;
+            RegisterText(clockText,37);
             offerButton=ButtonAt(safe,"Offer","Rencontre",275,-406,464,Offer,1);
             offerButton.gameObject.SetActive(false);
             clock.transform.SetSiblingIndex(sheet.GetSiblingIndex());
@@ -80,6 +80,7 @@ namespace Valley.Presentation
         void Page(string caption,string text)
         {
             CancelInput();
+            CloseMap();
             if(session.Pending || session.Locked) { Show("Sauvegarde"); return; }
             sheet.gameObject.SetActive(false);
             panel.gameObject.SetActive(true);
@@ -99,7 +100,7 @@ namespace Valley.Presentation
             item.gameObject.name=id;
             item.rectTransform.anchoredPosition=new Vector2(i%2==0?-247:247,565-i/2*151);
             var label=item.GetComponentInChildren<Text>();
-            label.fontSize=text.Length>20?32:37;
+            RegisterText(label,text.Length>20?32:37);
             label.text=text;
             item.color=i==0?new Color32(63,109,104,255):slate;
             var button=item.GetComponent<Button>();
@@ -130,11 +131,19 @@ namespace Valley.Presentation
             Choice("Plots","Parcelles",Plots);
             Choice("Upgrades","Améliorations",Upgrades);
             Choice("Square","La place",Square);
-            Choice("Contemplate","Contempler",()=>{
-                HidePanel(); gazing=true; safe.gameObject.SetActive(false); Refresh();
-            });
+            Choice("Contemplate","Contempler",EnterGaze);
             if(Life.offer!=0) Choice("Offered","Rencontre",Offer);
             if(Invited) Choice("Festival","Rejouer la fête",Party);
+        }
+        bool gazeReady;
+        void EnterGaze()
+        {
+            CancelInput();
+            HidePanel();
+            gazeReady=false;
+            gazing=true;
+            safe.gameObject.SetActive(false);
+            Refresh();
         }
         void ExitGaze()
         {

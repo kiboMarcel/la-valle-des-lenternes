@@ -31,6 +31,8 @@ namespace Valley.Presentation
         void OnApplicationFocus(bool focused)
         {
             unfocused=!focused;
+            if(music) music.mute=!focused || !tracks;
+            if(effects) effects.mute=!focused || !sounds;
             if(!focused) CancelInput();
         }
         void Single(int id,Vector2 p,bool begin,bool end)
