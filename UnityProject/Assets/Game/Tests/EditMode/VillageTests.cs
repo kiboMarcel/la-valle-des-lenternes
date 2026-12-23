@@ -30,6 +30,66 @@ public class VillageTests
         Assert.True(g.State.Valid);
     }
 
+    [Test] public void RejectEditedExportsWithoutChangingProfile()
+    {
+        Buy("B01");
+        string original=store.Export();
+        long revision=g.State.revision;
+        Assert.NotNull(store.Preview(original));
+        int comma=original.IndexOf(',');
+        string missing="{"+original.Substring(comma+1);
+        string future=original.Replace("\"schemaVersion\":4","\"schemaVersion\":5");
+        Assert.AreNotEqual(original,future);
+        foreach(string text in new[]{"",original.TrimEnd('}')," "+original,missing,future})
+        {
+            Assert.IsNull(store.Preview(text));
+            Assert.False(store.Import(text,revision));
+            Assert.AreEqual(original,store.Export());
+        }
+        Assert.IsEmpty(Directory.GetFiles(root,"avant-import-*.json"));
+        Assert.True(store.Import(original,revision));
+        Assert.AreEqual(revision+1,store.Load().Profile.revision);
+    }
+
+    [Test] public void RetryPurchaseAfterBlockedWrite()
+    {
+        Assert.True(store.Save(g.State));
+        string before=store.Export();
+        Directory.CreateDirectory(store.Temp);
+        var purchase=new Order("B01",g.State.revision,"B01",-1);
+        Assert.True(g.Execute(purchase));
+        Assert.True(g.Pending);
+        Assert.AreEqual("Sauvegarde en attente",g.Notice);
+        Assert.AreEqual(before,store.Export());
+        Assert.False(g.Execute(purchase));
+        Directory.Delete(store.Temp);
+        Assert.True(g.Retry());
+        var restored=new GameSession(store);
+        Assert.False(restored.Execute(purchase));
+        Assert.AreEqual(g.State.revision,restored.State.revision);
+        Assert.True(restored.State.dock);
+        CollectionAssert.AreEqual(g.State.stock,restored.State.stock);
+    }
+
+    [Test] public void RecoverInterruptedPurchaseAndProtectNewerFiles()
+    {
+        Buy("B01");
+        string latest=store.Export();
+        string previous=File.ReadAllText(store.Backup);
+        File.WriteAllText(store.Current,previous);
+        File.WriteAllText(store.Temp,latest);
+        Assert.AreEqual(latest,store.Export());
+        File.WriteAllText(store.Backup,latest);
+        File.WriteAllText(store.Temp,"{");
+        Assert.AreEqual(latest,store.Export());
+        string future=latest.Replace("\"schemaVersion\":4","\"schemaVersion\":5");
+        File.WriteAllText(store.Temp,future);
+        Assert.IsNull(store.Load().Profile);
+        Assert.False(store.Save(g.State));
+        Assert.AreEqual(future,File.ReadAllText(store.Temp));
+        Assert.AreEqual(latest,File.ReadAllText(store.Backup));
+    }
+
     [Test] public void AllPurchases()
     {
         Assert.False(g.Execute(new Order("lot",0,"B04",0)));
