@@ -90,6 +90,54 @@ public class VillageTests
         Assert.AreEqual(latest,File.ReadAllText(store.Backup));
     }
 
+    [Test] public void VisualReferenceProfiles()
+    {
+        void Snapshot(string name,int zones,int ending)
+        {
+            string folder=Path.Combine(UnityEngine.Application.dataPath,"..","..","specs","preuves","V00","profils");
+            string path=Path.Combine(folder,name+".json");
+            var source=store.Preview(store.Export());
+            Assert.NotNull(source);
+            Assert.AreEqual(4,source.schemaVersion);
+            Assert.AreEqual(zones,source.Zones);
+            Assert.AreEqual(ending,source.ending);
+            Assert.True(Shore.Accessible(source));
+            source.utc="2026-12-24T00:00:00.0000000Z";
+            // Chaque commande crée un GUID aléatoire. Seule la fixture reçoit un ID stable.
+            if(name!="neuf")
+            {
+                Assert.True(System.Guid.TryParseExact(source.lastOrder,"N",out _));
+                source.lastOrder=source.revision.ToString("x32");
+            }
+            string expected=UnityEngine.JsonUtility.ToJson(source);
+            if(System.Environment.GetEnvironmentVariable("VALLEE_CREATE_V00")=="1" && !File.Exists(path))
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(path,expected);
+            }
+            string export=File.ReadAllText(path);
+            Assert.AreEqual(expected,export,name);
+            var isolated=new FileStore(Path.Combine(root,name));
+            Assert.True(isolated.Import(export,0),name);
+            var restored=isolated.Load().Profile;
+            Assert.True(restored.Valid);
+            Assert.AreEqual(1,restored.revision);
+            restored.revision=source.revision;
+            restored.utc=source.utc;
+            Assert.AreEqual(expected,UnityEngine.JsonUtility.ToJson(restored),name);
+        }
+        Assert.True(store.Save(g.State));
+        Snapshot("neuf",1,0);
+        Buy("B01"); g.Examine(); g.BeginFishing(); g.FinishFishing(true); g.Answer(2); g.Light();
+        Snapshot("L1",2,0);
+        Buy("B04",0); Buy("B05",1); Buy("U01");
+        Buy("B02"); g.MeetSora(); g.BeginPuzzle(2); g.FinishPuzzle(true); g.Hang();
+        Buy("B06",2); Buy("U02"); Buy("B03"); g.ReadStone();
+        Snapshot("L2",3,0);
+        g.BeginPuzzle(3); g.FinishPuzzle(true); g.MeetYui(); g.End(1); Buy("U03");
+        Snapshot("L3",3,1);
+    }
+
     [Test] public void AllPurchases()
     {
         Assert.False(g.Execute(new Order("lot",0,"B04",0)));
