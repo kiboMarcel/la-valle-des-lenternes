@@ -19,7 +19,20 @@ namespace Valley.Presentation
         bool? switchTo;
         bool quitPrompt;
         float normalHeight;
-        string Objective=>Lit?NextGoal().message:
+        int FirstStage=>!Story.examined?1:!DockBuilt?2:!Story.memory?3:Reply==0?4:5;
+        internal (int x,int y) FirstTarget=>FirstStage switch {
+            2 or 3 => (12,8), 4 => (9,8), _ => (8,8)
+        };
+        internal bool ShowFirstTarget=>hints && !Lit && !Open && !session.Pending && !session.Locked;
+        internal float GuidePulse=>Story.calm?0:Mathf.Sin(Time.unscaledTime*3);
+        string FirstInstruction=>FirstStage switch {
+            1=>"1/5 · Examinez la lanterne près de Tom.",
+            2=>"2/5 · Réparez le ponton en bois.",
+            3=>"3/5 · Pêchez au ponton ou confiez la pêche à Mina.",
+            4=>"4/5 · Parlez à Mina et choisissez une réponse.",
+            _=>"5/5 · Touchez la lanterne puis « Allumer »."
+        };
+        string Objective=>Lit?NextGoal().message:hints?FirstInstruction:
             !Story.examined?"Examinez la lanterne près de Tom.":
             !DockBuilt?"Réparez le ponton sur la rive.":
             !Story.memory?"Pêchez ou confiez la ligne à Mina.":
@@ -28,14 +41,14 @@ namespace Valley.Presentation
         void Guide()
         {
             if(Open) return;
-            var target=Lit?NextGoal().cell:!Story.examined?(8,8):!DockBuilt||!Story.memory?(12,8):Reply==0?(9,8):(8,8);
+            var target=Lit?NextGoal().cell:FirstTarget;
             var delta=Project(target)-Actor;
             string arrow=(Mathf.Abs(delta.x)>16?(delta.x>0?"→":"←"):"")+
                 (Mathf.Abs(delta.y)>16?(delta.y>0?"↑":"↓"):"");
             following=false;
             previewUntil=Village?0:Time.unscaledTime+3;
             Center=Bound(Project(target));
-            hint.text=arrow+" "+Objective;
+            hint.text=!Lit && hints?Objective:arrow+" "+Objective;
             Refresh();
         }
 
@@ -80,7 +93,7 @@ namespace Valley.Presentation
                 title.text="Le reflet argenté";
                 description.text="Souvenir : écaille lumineuse"+(Story.memory?"  (acquis)":"")+
                     (Story.best>0?"\nRecord : "+Story.best+" touches":"\nDeux prises pour remonter le filet.");
-                verb=Story.memory?"Rejouer":"Jouer";
+                verb=Story.memory?"Rejouer":"Pêcher";
                 primary=()=>StartFishing(false);
                 option="Confier à Mina";
                 secondary=()=>StartFishing(true);
@@ -105,7 +118,7 @@ namespace Valley.Presentation
             else if(id=="Lanterne")
             {
                 description.text=Lit?"La flamme guide Haku vers la rive.":Reply==0?
-                    "Le courant a emporté sa mèche. Mina sait en tresser une.\n"+Objective:
+                    "La mèche a disparu. Mina peut en tresser une avec une écaille lumineuse.\n"+Objective:
                     "La mèche est en place. Une silhouette attend dans le reflet.";
                 if(!Lit && Reply!=0)
                 {
@@ -145,6 +158,11 @@ namespace Valley.Presentation
                 primary=()=>{ Back(); Guide(); };
                 option="Quêtes et souvenirs";
                 secondary=()=>{ Back(); Memories(); };
+            }
+            if(hints && !Lit && verb==null && (id=="Lanterne" || id=="Souvenir" || id=="Mèche"))
+            {
+                verb=Village?"Voir la suite sur la carte":"Montrer la prochaine étape";
+                primary=()=>{ Back(); Guide(); };
             }
             second.gameObject.SetActive(secondary!=null);
             second.GetComponentInChildren<Text>().text=option??"";

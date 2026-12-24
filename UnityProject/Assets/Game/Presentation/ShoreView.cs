@@ -370,6 +370,15 @@ namespace Valley.Presentation
             }
             if(Open) return;
             var local=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale+Center;
+            if(ShowFirstTarget)
+            {
+                var offset=local-Project(FirstTarget);
+                if(Mathf.Abs(offset.x)<38 && offset.y>=62 && offset.y<=187)
+                {
+                    Visit(FirstTarget);
+                    return;
+                }
+            }
             var cell=Shore.Cell(local.x,local.y);
             if(Vector2.Distance(local,Project((15,8))+Vector2.up*45)<43) cell=(16,8);
             if(Vector2.Distance(local,Project((24,15))+Vector2.up*45)<43) cell=(24,16);

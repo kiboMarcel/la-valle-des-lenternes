@@ -30,14 +30,14 @@ La caméra suit une feuille sur la rivière. Un chat brun et blanc nommé Tom s'
 
 | Temps visé | Intention et geste | Réaction du jeu |
 |---|---|---|
-| 0–20 s | Toucher « Commencer », puis Tom | Le samouraï rejoint le chat. La caméra suit sans rotation. |
-| 20–50 s | Toucher la lanterne | « Le courant a emporté sa mèche. Mina sait en tresser une. » Le ponton abîmé scintille. |
+| 0–20 s | Repérer la lanterne près de Tom | Avec les aides, l’étape 1/5, le halo et la flèche indiquent la cible. Marcher à portée ou passer en mode Village pour agir à distance. |
+| 20–50 s | Examiner la lanterne | Mina peut tresser une mèche avec une écaille lumineuse. Le guide propose de montrer le ponton. |
 | 50–95 s | Toucher « Village », puis le ponton et « Réparer » | L'aperçu montre 4 bois et 2 pierres. Un seul accord suffit. Mina remplace les planches. |
 | 95–145 s | Choisir « Pêcher » ou « Confier à Mina » | Une écaille lumineuse apparaît dans le filet. Elle est inscrite au journal comme souvenir permanent. |
-| 145–210 s | Toucher « Incarner », rejoindre Mina | Elle dépose la mèche dans la lanterne. L'action « Allumer » devient disponible. |
+| 145–210 s | Rejoindre Mina en mode Incarner ou lui parler depuis Village, puis choisir une réponse | Elle dépose la mèche dans la lanterne. L'action « Allumer » devient disponible. |
 | 210–270 s | Allumer | La lumière révèle une rangée de pas sur l'eau. Le renard retrouve la rive. Sauvegarde puis ouverture du chemin des bambous. |
 
-Les temps sont des repères de test. Le jeu n'affiche jamais ce chronomètre. Une action effectuée en avance valide l'objectif correspondant. Le bouton « Où aller ? » recentre sur l'action possible la plus proche et rappelle l'étape en une phrase.
+Les temps sont des repères de test. Le jeu n'affiche jamais ce chronomètre. Une action effectuée en avance valide l'objectif correspondant. « Carte » puis « Guide » montre la cible. Avant L1, le bouton d’aide propose le mode Village si la cible est trop loin, sinon il ouvre la fiche de l’étape en cours. Les achats, la délégation et les réponses restent explicites.
 
 ## 03 — Personnages et récit
 

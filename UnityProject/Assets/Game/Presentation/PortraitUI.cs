@@ -15,6 +15,8 @@ namespace Valley.Presentation
         bool hints,sounds,tracks,vibration;
         float reminder;
         Text help;
+        Text stepLabel;
+        Image stepButton;
         AudioSource effects;
 
         void ReadPreferences()
@@ -108,12 +110,37 @@ namespace Valley.Presentation
             });
             help=Label(Box(safe,"AideMarche",-132,263,758,144,ink),"Glissez et maintenez pour marcher.",36,cream);
             help.transform.parent.GetComponent<Image>().raycastTarget=false;
+            stepButton=ButtonAt(safe,"FirstStep","",-132,263,758,OpenFirstStep);
+            stepButton.color=gold;
+            stepLabel=stepButton.GetComponentInChildren<Text>();
+            stepLabel.color=ink;
+            stepButton.gameObject.SetActive(false);
             reminder=Time.unscaledTime;
+        }
+        bool NeedsVillage=>!Village && !Map.InReach(FirstTarget);
+        void OpenFirstStep()
+        {
+            if(!ShowFirstTarget) return;
+            if(NeedsVillage)
+            {
+                Mode(true);
+                if(Village) Guide();
+                return;
+            }
+            if(Village) Guide();
+            Visit(FirstTarget);
         }
         void UpdateHelp()
         {
+            bool guided=ShowFirstTarget;
+            if(guided!=stepButton.gameObject.activeSelf) stepButton.gameObject.SetActive(guided);
+            if(guided)
+                stepLabel.text=NeedsVillage?"Passer en mode Village":FirstStage switch {
+                    1=>"Examiner la lanterne", 2=>"Voir le ponton", 3=>"Ouvrir la pêche",
+                    4=>"Parler à Mina", _=>"Voir la lanterne"
+                };
             if(Moving||Open||Village) reminder=Time.unscaledTime+15;
-            bool show=hints&&!Open&&!Village&&!Moving&&Time.unscaledTime>=reminder;
+            bool show=!guided&&hints&&!Open&&!Village&&!Moving&&Time.unscaledTime>=reminder;
             if(show!=help.transform.parent.gameObject.activeSelf) help.transform.parent.gameObject.SetActive(show);
         }
         void PausePage()
@@ -142,7 +169,11 @@ namespace Valley.Presentation
                 foreach(var entry in baseSizes) ApplyText(entry.Key,entry.Value);
                 SettingsPage();
             });
-            Choice("Help","Aide"+State(hints),()=>Save("help",hints=!hints));
+            Choice("Help","Aide"+State(hints),()=>{
+                Save("help",hints=!hints);
+                hint.text=Objective;
+                Refresh();
+            });
             Choice("Calm","Mode calme"+State(Story.calm),()=>{ session.ToggleCalm(); SettingsPage(); });
             Choice("Music","Musique"+State(tracks),()=>{ tracks=!tracks; music.mute=!tracks; Save("music",tracks); });
             Choice("Sounds","Sons"+State(sounds),()=>{ sounds=!sounds; effects.mute=!sounds; Save("effects",sounds); });

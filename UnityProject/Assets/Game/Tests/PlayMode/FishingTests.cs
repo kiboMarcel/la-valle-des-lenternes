@@ -9,6 +9,48 @@ using Valley.Infrastructure;
 
 public class FishingTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator GuidedFirstLight()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<ShoreView>();
+        void Click(string id)
+        {
+            var obj=GameObject.Find(id);
+            Assert.NotNull(obj,id);
+            obj.GetComponent<Button>().onClick.Invoke();
+        }
+        var start=view.Actor;
+        Click("FirstStep");
+        Assert.True(view.Village);
+        Assert.False(view.Open);
+        for(int step=1;step<=5;step++)
+        {
+            yield return null;
+            yield return null;
+            StringAssert.Contains(step+"/5",view.Message);
+            Click("FirstStep");
+            Assert.True(view.Open);
+            if(step==1)
+            {
+                Click("Action");
+                Assert.False(view.Open);
+                Assert.AreEqual(ShoreView.Project((12,8)),view.Center);
+            }
+            else
+            {
+                if(step==2) Assert.False(view.DockBuilt);
+                Click(step==3?"Alternative":"Action");
+                if(view.Open) view.Back();
+            }
+        }
+        yield return null;
+        yield return null;
+        Assert.True(view.Lit);
+        Assert.IsNull(GameObject.Find("FirstStep"));
+        Assert.AreEqual(start,view.Actor);
+    }
+
     [UnityTest] public IEnumerator FirstLight()
     {
         yield return SceneManager.LoadSceneAsync("World");

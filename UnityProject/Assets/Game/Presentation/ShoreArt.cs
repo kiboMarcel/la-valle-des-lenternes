@@ -62,6 +62,31 @@ namespace Valley.Presentation
         }
         void Tile(float w,float y,int color) =>
             Quad(new V(-w,y),new V(0,y+w/2),new V(w,y),new V(0,y-w/2),color);
+        void DrawFirstTarget()
+        {
+            origin=Project(View.FirstTarget);
+            float pulse=View.GuidePulse;
+            float radius=(View.FirstTarget.x==12?81:48)+3*pulse;
+            V Ring(int i,float r)
+            {
+                float angle=i*Mathf.PI/16;
+                return new V(r*Mathf.Cos(angle),r*.49f*Mathf.Sin(angle));
+            }
+            for(int i=0;i<32;i++)
+            {
+                Quad(Ring(i,radius+3),Ring(i+1,radius+3),Ring(i+1,radius-6),Ring(i,radius-6),Dark);
+                Quad(Ring(i,radius+1),Ring(i+1,radius+1),Ring(i+1,radius-4),Ring(i,radius-4),Sun);
+            }
+            origin.y+=112+9*pulse;
+            void Arrow(float size,int tint)
+            {
+                Box(-10*size,20*size,20*size,27*size,tint);
+                Quad(new V(-27*size,26*size),new V(27*size,26*size),new V(0,-4*size),new V(0,-4*size),tint);
+            }
+            Arrow(1.22f,Dark);
+            origin.y+=4;
+            Arrow(.91f,Sun);
+        }
         void Tree(int seed)
         {
             Oval(0,1,46,16,0x749677);
@@ -218,6 +243,7 @@ namespace Valley.Presentation
             VillageDetails();
             origin=View.Actor;
             DrawNao();
+            if(View.ShowFirstTarget) DrawFirstTarget();
             if(View.Lit && !View.Gazing && View.SceneId==0)
             {
                 origin=Project(View.NextGoal().cell);
