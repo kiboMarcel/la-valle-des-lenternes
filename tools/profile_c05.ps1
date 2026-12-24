@@ -17,8 +17,18 @@ function ReadPss {
     if("$line" -notmatch 'TOTAL PSS:\s+(\d+)'){throw 'Mémoire PSS indisponible'}
     return [int]$Matches[1]
 }
+$focusRetries=0
 function AssertForeground {
     $focus=ReadDevice 'dumpsys window | grep mCurrentFocus'
+    if(!("$focus".Contains("$package/"))){
+        $script:focusRetries++
+        Write-Warning 'Premier plan non confirmé, gestes suspendus.'
+        for($i=0;$i -lt 6;$i++){
+            Start-Sleep -Milliseconds 500
+            $focus=ReadDevice 'dumpsys window | grep mCurrentFocus'
+            if("$focus".Contains("$package/")){break}
+        }
+    }
     if(!("$focus".Contains("$package/"))){throw 'Copie isolée hors premier plan'}
 }
 AssertForeground
@@ -86,6 +96,7 @@ $report=[ordered]@{
     duree_s=[math]::Round(($last-$stamps[0])/1e9,3)
     intervalles=$intervals.Count
     ruptures=$missed
+    reconfirmations_premier_plan=$focusRetries
     attente_ms=$PollMs
     gestes=$gestures
     maximum_echantillonne_pss_Kio=$peak
