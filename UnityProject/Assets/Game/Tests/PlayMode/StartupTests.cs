@@ -13,6 +13,27 @@ public class StartupTests : IsolatedProfile
         yield return SceneManager.LoadSceneAsync("World");
         yield return null;
         var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        GameObject.Find("MapMenu").GetComponent<Button>().onClick.Invoke();
+        CheckFormats(view,false);
+    }
+
+    [UnityTest] public IEnumerator SanctuaryPortraitLayouts()
+    {
+        var store=new Valley.Infrastructure.FileStore(root);
+        Assert.True(store.Save(new Valley.Domain.Profile {revision=1,dock=true,examined=true,memory=true,
+            answer=1,lit=true,village=true,sora=true,workshop=true,m2=true,l2=true,pavilion=true,
+            stone=true,m3=true,yui=true}));
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        view.Visit((24,27));
+        yield return null;
+        CheckFormats(view,true);
+        Assert.AreEqual(0,store.Load().Profile.ending);
+    }
+
+    static void CheckFormats(Valley.Presentation.ShoreView view,bool sanctuary)
+    {
         var safe=GameObject.Find("Zone sûre").GetComponent<RectTransform>();
         var parent=(RectTransform)safe.parent;
         var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
@@ -21,8 +42,6 @@ public class StartupTests : IsolatedProfile
         container.SetParent(parent,false);
         safe.SetParent(container,false);
         var corners=new Vector3[4];
-        var menu=GameObject.Find("MapMenu").GetComponent<Button>();
-        menu.onClick.Invoke();
         foreach(int height in new[]{1920,2340,2400})
         foreach(int percent in new[]{100,150})
         {
@@ -36,6 +55,16 @@ public class StartupTests : IsolatedProfile
                 view.GetType().GetMethod("ApplyText",flags).Invoke(view,new object[]{label,font[label]});
             }
             Canvas.ForceUpdateCanvases();
+            if(sanctuary)
+            {
+                foreach(string name in new[]{"Action","Alternative","Fermer"})
+                {
+                    var choice=GameObject.Find(name).GetComponent<Button>();
+                    Assert.True(choice.IsInteractable(),name);
+                    var label=choice.GetComponentInChildren<Text>();
+                    Assert.LessOrEqual(label.preferredHeight,label.rectTransform.rect.height+1,name);
+                }
+            }
             foreach(var button in safe.GetComponentsInChildren<Button>())
             {
                 var rect=(RectTransform)button.transform;
