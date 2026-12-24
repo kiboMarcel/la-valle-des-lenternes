@@ -65,10 +65,12 @@ public class ShorePlayTests : IsolatedProfile
         settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
 #endif
         var screen=InputSystem.AddDevice<Touchscreen>();
-        void Send(int id,float x,Phase phase) =>
+        void SendAt(int id,Vector2 p,Phase phase) =>
             InputSystem.QueueStateEvent(screen,new TouchState {
-                touchId=id,position=new Vector2(Screen.width*x,Screen.height*.5f),phase=phase
+                touchId=id,position=p,phase=phase
             });
+        void Send(int id,float x,Phase phase) =>
+            SendAt(id,new Vector2(Screen.width*x,Screen.height*.5f),phase);
         try
         {
             float initial=view.Scale;
@@ -93,6 +95,39 @@ public class ShorePlayTests : IsolatedProfile
             Assert.IsEmpty(view.Map.Path);
             Assert.AreEqual((6,8),view.Map.Position);
             yield return null;
+            var stationary=view.Actor;
+            float expanded=view.Scale;
+            Send(9,.26f,Phase.Began);
+            Send(10,.74f,Phase.Began);
+            yield return null;
+            yield return null;
+            Send(9,.36f,Phase.Moved);
+            Send(10,.64f,Phase.Moved);
+            yield return null;
+            yield return null;
+            Assert.Less(view.Scale,expanded);
+            Send(10,.64f,Phase.Ended);
+            yield return null;
+            Send(9,.7f,Phase.Moved);
+            yield return null;
+            view.Advance(.2f);
+            Send(9,.7f,Phase.Ended);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(stationary,view.Actor,"Doigt restant après levée inverse");
+            Assert.False(view.Open);
+            var pause=GameObject.Find("Pause").GetComponent<RectTransform>();
+            var hud=RectTransformUtility.WorldToScreenPoint(null,pause.TransformPoint(pause.rect.center));
+            SendAt(11,hud,Phase.Began);
+            yield return null;
+            Send(11,.5f,Phase.Moved);
+            yield return null;
+            view.Advance(.2f);
+            Send(11,.5f,Phase.Ended);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(stationary,view.Actor,"Glissement depuis le HUD");
+            Assert.False(view.Open);
             Send(3,.5f,Phase.Began);
             yield return null;
             Send(3,.78f,Phase.Moved);

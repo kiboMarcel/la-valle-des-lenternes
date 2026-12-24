@@ -11,7 +11,9 @@ public static class AndroidBuild
 
     public static void BuildTestCopy() => BuildApk(true);
 
-    static void BuildApk(bool isolated)
+    public static void BuildDiscovery() => BuildApk(true,true);
+
+    static void BuildApk(bool isolated,bool discovery=false)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new BuildFailedException("Sélectionnez Android avant de lancer le build.");
@@ -24,19 +26,30 @@ public static class AndroidBuild
         EditorUserBuildSettings.buildAppBundle = false;
         Directory.CreateDirectory("Build");
         const string gameId="com.koffi.valleelanternes";
+        string product=PlayerSettings.productName;
         try
         {
-            if(isolated)
+            if(discovery)
+            {
+                PlayerSettings.productName="Vallée Découverte";
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId+".decouverte");
+            }
+            else if(isolated)
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId+".testp06");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/Game/Scenes/Boot.unity", "Assets/Game/Scenes/World.unity" },
                 target = BuildTarget.Android,
-                locationPathName = isolated?"Build/Vallee-TestP06.apk":"Build/Vallee-P06.apk"
+                locationPathName = discovery?"Build/Vallee-Decouverte.apk":
+                    isolated?"Build/Vallee-TestP06.apk":"Build/Vallee-P06.apk"
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new BuildFailedException("Échec de la création de l’APK P06.");
         }
-        finally { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId); }
+        finally
+        {
+            PlayerSettings.productName=product;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId);
+        }
     }
 }

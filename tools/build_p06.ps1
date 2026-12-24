@@ -1,8 +1,13 @@
 # Exécuter après fermeture de l'éditeur Unity.
-param([switch]$TestCopy)
+param([switch]$TestCopy,[switch]$Discovery)
 $ErrorActionPreference = 'Stop'
 $method = if ($TestCopy) { 'AndroidBuild.BuildTestCopy' } else { 'AndroidBuild.Build' }
 $apk = if ($TestCopy) { 'Vallee-TestP06.apk' } else { 'Vallee-P06.apk' }
+if ($Discovery) {
+    if ($TestCopy) { throw 'Choisir une seule copie de test.' }
+    $method='AndroidBuild.BuildDiscovery'
+    $apk='Vallee-Decouverte.apk'
+}
 $root = Split-Path $PSScriptRoot -Parent
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.3.31f1\Editor\Unity.exe'
 if (!(Test-Path -LiteralPath $editor)) { throw "Éditeur absent de $editor" }
