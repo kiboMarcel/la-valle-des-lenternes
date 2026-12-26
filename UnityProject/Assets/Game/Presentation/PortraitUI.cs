@@ -133,6 +133,7 @@ namespace Valley.Presentation
         }
         void UpdateHelp()
         {
+            AnimateReward();
             bool guided=ShowFirstTarget;
             if(guided!=stepButton.gameObject.activeSelf) stepButton.gameObject.SetActive(guided);
             if(guided)

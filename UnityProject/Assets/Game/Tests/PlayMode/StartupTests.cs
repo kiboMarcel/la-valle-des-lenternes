@@ -8,6 +8,44 @@ using Valley.Bootstrap;
 
 public class StartupTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator DockAtLargeText()
+    {
+        var store=new Valley.Infrastructure.FileStore(root);
+        Assert.True(store.Save(new Valley.Domain.Profile {revision=1,stock=new[]{6,3,0},village=true,examined=true}));
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        view.Visit((12,8));
+        yield return null;
+        var details=GameObject.Find("Détails").GetComponentInChildren<Text>();
+        details.fontSize=60;
+        Canvas.ForceUpdateCanvases();
+        Assert.That(details.text,Does.Contain("4 bois").And.Contain("2 pierres").And.Contain("pêche"));
+        Assert.LessOrEqual(details.preferredHeight,((RectTransform)details.transform.parent).rect.height);
+    }
+
+    [UnityTest] public IEnumerator CompactStockAndSheet()
+    {
+        var store=new Valley.Infrastructure.FileStore(root);
+        Assert.True(store.Save(new Valley.Domain.Profile {revision=1,stock=new[]{99,0,99},village=true,examined=true}));
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        var stock=GameObject.Find("Stock");
+        var amounts=stock.GetComponentsInChildren<Text>();
+        CollectionAssert.AreEqual(new[]{"99","0","99"},System.Array.ConvertAll(amounts,t=>t.text));
+        foreach(var icon in stock.GetComponentsInChildren<Valley.Presentation.ResourceMark>())
+            Assert.False(icon.raycastTarget);
+        Assert.AreEqual(3,stock.GetComponentsInChildren<Valley.Presentation.ResourceMark>().Length);
+        view.Visit((12,8));
+        yield return null;
+        var card=GameObject.Find("Fiche").GetComponent<RectTransform>();
+        Assert.LessOrEqual(card.rect.height,((RectTransform)card.parent).rect.height*.55f);
+        Assert.True(GameObject.Find("Action").GetComponent<Button>().IsInteractable());
+        view.Back();
+        CollectionAssert.AreEqual(new[]{99,0,99},store.Load().Profile.stock);
+    }
+
     [UnityTest] public IEnumerator SafePortraitLayouts()
     {
         yield return SceneManager.LoadSceneAsync("World");

@@ -30,7 +30,7 @@ namespace Valley.Presentation
 
         void BuildLifeUI()
         {
-            var clock=ButtonAt(safe,"Life","", -236,-406,542,Home,1);
+            var clock=ButtonAt(safe,"Life","",151,-99,258,Home,1);
             clockText=clock.GetComponentInChildren<Text>();
             RegisterText(clockText,37);
             offerButton=ButtonAt(safe,"Offer","Rencontre",275,-406,464,Offer,1);
@@ -63,7 +63,7 @@ namespace Valley.Presentation
             if(m!=minute)
             {
                 minute=m;
-                clockText.text=$"{m/60:00} h {m%60:00}   ·   Village +";
+                clockText.text=$"{m/60:00} h {m%60:00}\nVillage +";
                 Refresh();
             }
             bool visible=Life.offer!=0 && !Open;
@@ -129,7 +129,7 @@ namespace Valley.Presentation
         void Home()
         {
             if(Open) return;
-            Page("Vie du village",Periods[Life.Phase]+"   ·   "+clockText.text.Split('·')[0]+"\n"+Amounts(Story.stock));
+            Page("Vie du village",Periods[Life.Phase]+"   ·   "+clockText.text.Split('\n')[0]+"\n"+Amounts(Story.stock));
             Choice("Clock","Heure",Clock);
             Choice("Memories","Souvenirs",Memories);
             Choice("Plots","Parcelles",Plots);
@@ -241,7 +241,7 @@ namespace Valley.Presentation
                     body.text=session.Pending?session.Notice:"Emplacement ou stock indisponible. Éloignez Nao de la parcelle.";
                     return;
                 }
-                stockLabel.text=Amounts(Story.stock);
+                DisplayStock(Story.stock);
                 Map.Sync(Story);
                 if(need) Purchase(code,plot);
                 else if(plot>=0) PlotPanel(plot);

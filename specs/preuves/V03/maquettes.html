@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Vallée des lanternes · Deux vues de la Rive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10292d;color:#fff1d6;font:16px system-ui;text-align:center}
+header{padding:1.3em 10px 0}h1{font:normal 1.6rem Georgia;margin:0 0 .6em}
+button{font:inherit;background:#24494b;color:inherit;border:1px solid #60807b;border-radius:32px;padding:.7em 1.2em;cursor:pointer}
+[aria-pressed=true]{color:#173235;background:#ffc66b}
+main{display:flex;flex-wrap:wrap;gap:1.3em;justify-content:center;padding:1em}
+figure{margin:0}figcaption{padding-bottom:.6em;color:#ffd490}img{display:block;width:min(88vw,33vh,420px);border-radius:12px}
+</style>
+<header><h1>La Vallée des lanternes</h1>
+<button aria-pressed="true">Texte à 100 %</button> <button aria-pressed="false">Texte à 150 %</button></header>
+<main>
+<figure><figcaption>01 · La Rive</figcaption><a href="World74.png"><img src="World74.png" alt="Ressources, objectif, carte et commandes de la Rive"></a></figure>
+<figure><figcaption>02 · Le ponton</figcaption><a href="Card74.png"><img src="Card74.png" alt="Coût de la réparation, stock et confirmation"></a></figure>
+</main>
+<script>
+const controls=document.querySelectorAll('button');
+controls.forEach((control,i)=>control.onclick=()=>{
+ controls.forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
+ const files=i?['Large74','CardLarge74']:['World74','Card74'];
+ document.querySelectorAll('img').forEach((picture,j)=>picture.parentNode.href=picture.src=files[j]+'.png');
+});
+</script></html>

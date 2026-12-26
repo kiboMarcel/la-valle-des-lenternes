@@ -100,20 +100,32 @@ namespace Valley.Presentation
             art.raycastTarget=false;
             safe=Box(canvas.transform,"Zone sûre",0,0,0,0,Color.clear);
             Fit();
-            stockLabel=Label(Box(safe,"Stock",-110,-99,792,144,ink,1),"",40,cream);
+            var stock=Box(safe,"Stock",-249,-99,522,144,paper,1);
+            for(int i=0;i<3;i++)
+            {
+                float x=(i-1)*174;
+                var mark=Box(stock,"Ressource "+i,x-45,0,78,78,Color.clear,.5f).gameObject.AddComponent<ResourceMark>();
+                mark.kind=i;
+                mark.raycastTarget=false;
+                counters[i]=Label(Box(stock,"Quantité",x+39,0,98,110,Color.clear,.5f),"",46,cream);
+            }
             ButtonAt(safe,"Pause","Pause",398,-99,218,()=>Show("Pause"),1);
-            hint=Label(Box(safe,"Objectif",-80,-251,854,144,ink,1),"Touchez Tom, le chat près de Nao.",40,gold);
+            hint=Label(Box(safe,"Objectif",-80,-251,854,144,paper,1),"Touchez Tom, le chat près de Nao.",40,gold);
             ButtonAt(safe,"ToggleGoal","▲",435,-251,144,ToggleGoal,1);
             village=ButtonAt(safe,"Village","Village",-382,103,250,()=>Mode(true));
             incarnate=ButtonAt(safe,"Incarner","Incarner",-120,103,260,()=>Mode(false));
             ButtonAt(safe,"Carnet","Carnet",145,103,244,()=>Show("Carnet"));
             ButtonAt(safe,"Sac","Sac",393,103,228,()=>Show("Sac"));
             BuildMapMenu();
-            sheet=Box(safe,"Fiche",0,390,1050,780,ink);
+            sheet=Box(safe,"Fiche",0,390,1032,780,ink);
+            Box(sheet,"Bois",0,771,1032,18,new Color32(142,83,50,255)).GetComponent<Image>().raycastTarget=false;
+            Box(sheet,"Filet",0,762,990,4,gold).GetComponent<Image>().raycastTarget=false;
             title=Label(Box(sheet,"Titre",0,704,990,110,Color.clear),"",55,gold);
             description=Label(Box(sheet,"Détails",0,474,972,322,Color.clear),"",40,cream);
             action=ButtonAt(sheet,"Action","",0,230,966,Confirm).GetComponent<Button>();
             actionLabel=action.GetComponentInChildren<Text>();
+            action.image.color=gold;
+            actionLabel.color=ink;
             ButtonAt(sheet,"Fermer","Fermer",0,76,760,()=>{
                 if(session.CanArchive && currentSheet!="Archivage")
                 {
