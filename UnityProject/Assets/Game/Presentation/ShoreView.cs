@@ -89,7 +89,9 @@ namespace Valley.Presentation
             var field=Box(canvas.transform,"Z1",0,0,0,0,ink);
             field.anchorMin=Vector2.zero;
             field.anchorMax=Vector2.one;
-            field.GetComponent<Image>().raycastTarget=false;
+            backdrop=field.GetComponent<Image>();
+            backdrop.raycastTarget=false;
+            requested=CanPreview && !UnityEngine.Application.isEditor && PlayerPrefs.GetInt("v01.rive",RiveApp?1:0)==1;
             var world=Box(field,"Paysage",0,0,0,0,Color.clear,.5f);
             world.anchorMin=Vector2.zero;
             world.anchorMax=Vector2.one;
@@ -263,7 +265,7 @@ namespace Valley.Presentation
         public void Drag(Vector2 delta)
         {
             if(!Village||Open) return;
-            var c=Center-delta/Scale;
+            var c=Center-delta/Projection.ProjectionScale;
             previewUntil=0;
             Center=Bound(c);
             Refresh();
@@ -369,7 +371,8 @@ namespace Valley.Presentation
                 }
             }
             if(Open) return;
-            var local=(p-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor/Scale+Center;
+            var grid=ScreenToGrid(p);
+            var local=new Vector2(64*(grid.x-grid.y),-32*(grid.x+grid.y));
             if(ShowFirstTarget)
             {
                 var offset=local-Project(FirstTarget);

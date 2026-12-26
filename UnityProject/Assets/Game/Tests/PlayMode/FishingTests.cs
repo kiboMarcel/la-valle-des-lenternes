@@ -9,7 +9,9 @@ using Valley.Infrastructure;
 
 public class FishingTests : IsolatedProfile
 {
-    [UnityTest] public IEnumerator GuidedFirstLight()
+    [UnityTest] public IEnumerator GuidedFirstLight()=>RunGuide(false);
+    [UnityTest] public IEnumerator GuidedFirstLightInVolume()=>RunGuide(true);
+    IEnumerator RunGuide(bool volume)
     {
         yield return SceneManager.LoadSceneAsync("World");
         yield return null;
@@ -21,6 +23,12 @@ public class FishingTests : IsolatedProfile
             obj.GetComponent<Button>().onClick.Invoke();
         }
         var start=view.Actor;
+        if(volume)
+        {
+            Click("Pause"); Click("Rive3D");
+            yield return null;
+            yield return null;
+        }
         Click("FirstStep");
         Assert.True(view.Village);
         Assert.False(view.Open);
@@ -47,6 +55,10 @@ public class FishingTests : IsolatedProfile
         yield return null;
         yield return null;
         Assert.True(view.Lit);
+        var saved=new FileStore(root).Load().Profile;
+        Assert.AreEqual(2,saved.answer);
+        Assert.True(saved.memory && saved.dock && saved.lit);
+        CollectionAssert.AreEqual(new[]{2,1,0},saved.stock);
         Assert.IsNull(GameObject.Find("FirstStep"));
         Assert.AreEqual(start,view.Actor);
     }

@@ -1,0 +1,17 @@
+{
+  "version": "versionName=0.7.0",
+  "modele": "Pixel 6",
+  "android": "17",
+  "avion": "1",
+  "duree_s": 600.201,
+  "intervalles": 18024,
+  "ruptures": 2,
+  "reconfirmations_premier_plan": 0,
+  "attente_ms": 250,
+  "gestes": 120,
+  "maximum_echantillonne_pss_Kio": 233079,
+  "p95_ms": 33.397135,
+  "pourcentage_34ms": 99.51,
+  "debut_pss_Kio": 223146,
+  "fin_pss_Kio": 202489
+}

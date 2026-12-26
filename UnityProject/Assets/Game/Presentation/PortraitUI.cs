@@ -150,6 +150,7 @@ namespace Valley.Presentation
             Choice("Settings","Réglages",SettingsPage);
             Choice("Contemplate","Contempler",EnterGaze);
             Choice("Files","Sauvegarde",()=>FilesPage("Importez uniquement un export original non modifié."));
+            PreviewMenu();
         }
         void SettingsPage()
         {

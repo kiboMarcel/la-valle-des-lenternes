@@ -13,13 +13,15 @@ public static class AndroidBuild
 
     public static void BuildDiscovery() => BuildApk(true,true);
 
-    static void BuildApk(bool isolated,bool discovery=false)
+    public static void BuildRive() => BuildApk(true,rive:true);
+
+    static void BuildApk(bool isolated,bool discovery=false,bool rive=false)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new BuildFailedException("Sélectionnez Android avant de lancer le build.");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-        PlayerSettings.bundleVersion = "0.6.9";
-        PlayerSettings.Android.bundleVersionCode = 16;
+        PlayerSettings.bundleVersion = "0.7.0";
+        PlayerSettings.Android.bundleVersionCode = rive?19:18;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.koffi.valleelanternes");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -29,7 +31,12 @@ public static class AndroidBuild
         string product=PlayerSettings.productName;
         try
         {
-            if(discovery)
+            if(rive)
+            {
+                PlayerSettings.productName="Rive 3D";
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId+".rive3d");
+            }
+            else if(discovery)
             {
                 PlayerSettings.productName="Vallée Découverte";
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,gameId+".decouverte");
@@ -40,7 +47,7 @@ public static class AndroidBuild
             {
                 scenes = new[] { "Assets/Game/Scenes/Boot.unity", "Assets/Game/Scenes/World.unity" },
                 target = BuildTarget.Android,
-                locationPathName = discovery?"Build/Vallee-Decouverte.apk":
+                locationPathName = rive?"Build/Vallee-Rive.apk":discovery?"Build/Vallee-Decouverte.apk":
                     isolated?"Build/Vallee-TestP06.apk":"Build/Vallee-P06.apk"
             });
             if (report.summary.result != BuildResult.Succeeded)

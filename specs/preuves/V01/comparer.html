@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Rive · Comparaison 0.7.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102a30;color:#fff3d9;font:16px/1.5 system-ui}
+main{display:flex;gap:clamp(24px,6vw,100px);align-items:center;justify-content:center;min-height:100svh;padding:24px}
+section{max-width:380px}small{color:#ffc66b;letter-spacing:.14em;text-transform:uppercase}
+h1{font:normal clamp(38px,6vw,70px)/1 Georgia,serif;margin:.35em 0}
+p{color:#c2d8cf}nav{display:flex;flex-wrap:wrap;gap:8px}
+button{background:#23484a;color:inherit;padding:10px 14px;font:inherit;border:1px solid #466562;border-radius:24px;cursor:pointer}
+button[aria-pressed=true]{background:#ffc66b;color:#102a30}
+figure{margin:0;width:min(39vh,90vw)}article{isolation:isolate;position:relative;aspect-ratio:9/20;overflow:hidden;border-radius:18px;box-shadow:0 12px 36px #0006;--split:50%}
+img{position:absolute;width:100%;height:100%;inset:0}#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+article:after{content:'';position:absolute;inset:0 auto 0 var(--split);width:2px;background:#ffe2ab;pointer-events:none}
+input{width:100%;margin:0;height:36px;accent-color:#ffc66b;cursor:ew-resize}
+figcaption{display:flex;justify-content:space-between;font-size:14px}
+@media(max-width:710px){main{flex-direction:column;padding:15px;gap:16px}figure{width:min(29svh,88vw)}p{font-size:14px}button{font-size:14px;padding:7px 11px}}
+</style>
+<main>
+<section>
+<small>Vallée des lanternes · V01</small>
+<h1>La Rive</h1>
+<p>Choisis une scène, puis déplace le curseur pour comparer les captures du Pixel 6.</p>
+<nav aria-label="Scène"></nav>
+<p id="note" aria-live="polite"></p>
+<small>0.7.0 · Android 17 · 1080 × 2400</small>
+</section>
+<figure>
+<article><img id="right" alt=""><img id="left" alt=""></article>
+<input type="range" value="50" aria-label="Part visible de la première capture">
+<figcaption><span></span><span></span></figcaption>
+</figure>
+</main>
+<script>
+const scenes=[
+['Départ','Old','Equal','2,5D','3D','Même position et même échelle au début de la partie.'],
+['Caméra','Equal','New','Échelle classique','Vue proche','Compare les deux distances de caméra en 3D.'],
+['Ponton','Broken','Done','Avant','Après','Le ponton change lorsque la réparation est confirmée.'],
+['Nuit','NightOld','NightMatch','2,5D','3D','La Rive de nuit, après la première lanterne.'],
+['Pluie','RainRef','Rain','2,5D','3D','Même profil L2. La vue 3D est limitée à la Rive.']
+];
+const get=s=>document.querySelector(s);
+const slider=get('input');
+slider.oninput=()=>get('article').style.setProperty('--split',slider.value+'%');
+for(const [scene,a,b,x,y,info] of scenes){
+ const button=document.createElement('button');
+ button.textContent=scene;
+ get('nav').append(button);
+ button.onclick=()=>{
+  for(const t of get('nav').children)t.setAttribute('aria-pressed',String(button===t));
+  get('#left').src=a+'.png'; get('#right').src=b+'.png';
+  get('#left').alt=scene+' · '+x; get('#right').alt=scene+' · '+y;
+  get('span').textContent=x; get('span:last-child').textContent=y;
+  get('#note').textContent=info;
+  slider.value=50;slider.oninput();
+ };
+}
+get('button').click();
+</script>
+</html>

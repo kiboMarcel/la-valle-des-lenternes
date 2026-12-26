@@ -11,6 +11,69 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 public class ShorePlayTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator CompareRive()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<ShoreView>();
+        void Click(string id)
+        {
+            var go=GameObject.Find(id);
+            Assert.NotNull(go,id);
+            go.GetComponent<Button>().onClick.Invoke();
+        }
+        var initial=view.Actor;
+        Click("Pause"); Click("Rive3D");
+        yield return null;
+        yield return null;
+        var rig=GameObject.Find("Caméra Rive");
+        Assert.NotNull(rig);
+        var camera=rig.GetComponent<Camera>();
+        Assert.True(camera.orthographic);
+        var origin=camera.WorldToScreenPoint(new Vector3(6,0,-8));
+        var east=camera.WorldToScreenPoint(new Vector3(7,0,-8))-origin;
+        var south=camera.WorldToScreenPoint(new Vector3(6,0,-9))-origin;
+        Assert.Greater(east.x,0); Assert.Less(south.x,0);
+        Assert.Less(east.y,0); Assert.Less(south.y,0);
+        Assert.AreEqual(2,Mathf.Abs(east.x/east.y),.001f);
+        Click("Pause"); Click("RiveSettings"); Click("RiveMatch");
+        Click("Pause"); Click("RiveSettings"); Click("RiveLow");
+        foreach(float zoom in new[]{.75f,1.25f,1.6f})
+        {
+            view.Zoom(zoom);
+            yield return null;
+            yield return null;
+            for(int i=0;i<16;i++)
+            for(int j=0;j<16;j++)
+            {
+                var point=camera.WorldToScreenPoint(new Vector3(i,0,-j));
+                var cell=(Vector2)typeof(ShoreView).GetMethod("ScreenToGrid",
+                    System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(view,new object[]{(Vector2)point});
+                Assert.Less((cell-new Vector2(i,j)).magnitude,.002f);
+            }
+        }
+        for(int i=0;i<10;i++) { Click(i%2==0?"Village":"Incarner"); yield return null; }
+        Assert.AreEqual(initial,view.Actor);
+        Assert.False(view.Village);
+        Click("Pause"); Click("Rive3D");
+        yield return null;
+        Assert.False(camera && camera.isActiveAndEnabled);
+        Assert.AreEqual(initial,view.Actor);
+        Click("Pause"); Click("Rive3D");
+        for(int i=0;i<20;i++)
+        {
+            var dir=new Vector2(Mathf.Cos(i*Mathf.PI/4),Mathf.Sin(i*Mathf.PI/4));
+            view.Steer(dir*64);
+            view.Advance(.08f);
+            view.Steer(Vector2.zero);
+            var stop=view.Actor;
+            view.Advance(.25f);
+            Assert.AreEqual(stop,view.Actor);
+            Assert.False(view.Open);
+        }
+    }
+
     [UnityTest] public IEnumerator FollowAndResume()
     {
         yield return SceneManager.LoadSceneAsync("World");

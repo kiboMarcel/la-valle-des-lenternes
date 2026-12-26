@@ -1,8 +1,13 @@
 # Exécuter après fermeture de l'éditeur Unity.
-param([switch]$TestCopy,[switch]$Discovery)
+param([switch]$TestCopy,[switch]$Discovery,[switch]$Rive)
 $ErrorActionPreference = 'Stop'
 $method = if ($TestCopy) { 'AndroidBuild.BuildTestCopy' } else { 'AndroidBuild.Build' }
 $apk = if ($TestCopy) { 'Vallee-TestP06.apk' } else { 'Vallee-P06.apk' }
+if ($Rive) {
+    if ($TestCopy -or $Discovery) { throw 'Choisir uniquement -Rive.' }
+    $method='AndroidBuild.BuildRive'
+    $apk='Vallee-Rive.apk'
+}
 if ($Discovery) {
     if ($TestCopy) { throw 'Choisir une seule copie de test.' }
     $method='AndroidBuild.BuildDiscovery'
