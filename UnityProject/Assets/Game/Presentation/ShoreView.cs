@@ -46,7 +46,14 @@ namespace Valley.Presentation
             r.anchorMin=r.anchorMax=new Vector2(.5f,anchor);
             r.anchoredPosition=new Vector2(x,y);
             r.sizeDelta=new Vector2(w,h);
-            if(color.a>0) r.gameObject.AddComponent<Image>().color=color;
+            if(color.a>0)
+            {
+                bool rounded=id is "Stock" or "Pause" or "Life" or "Objectif" or "ToggleGoal" or "Navigation"
+                    or "Village" or "Incarner" or "Carnet" or "Sac" or "FirstStep" or "MapMenu" or "Fiche"
+                    or "Action" or "Fermer" or "Alternative" or "AideMarche";
+                Image image=rounded?r.gameObject.AddComponent<PaperPanel>():r.gameObject.AddComponent<Image>();
+                image.color=color;
+            }
             return r;
         }
 
@@ -109,17 +116,18 @@ namespace Valley.Presentation
                 mark.raycastTarget=false;
                 counters[i]=Label(Box(stock,"Quantité",x+39,0,98,110,Color.clear,.5f),"",46,cream);
             }
-            ButtonAt(safe,"Pause","Pause",398,-99,218,()=>Show("Pause"),1);
-            hint=Label(Box(safe,"Objectif",-80,-251,854,144,paper,1),"Touchez Tom, le chat près de Nao.",40,gold);
-            ButtonAt(safe,"ToggleGoal","▲",435,-251,144,ToggleGoal,1);
+            ButtonAt(safe,"Pause","",435,-99,144,()=>Show("Pause"),1).color=paper;
+            hint=Label(Box(safe,"Objectif",-80,-274,854,166,paper,1),"Touchez Tom, le chat près de Nao.",40,gold);
+            ButtonAt(safe,"ToggleGoal","▲",435,-274,144,ToggleGoal,1).color=paper;
             village=ButtonAt(safe,"Village","Village",-382,103,250,()=>Mode(true));
             incarnate=ButtonAt(safe,"Incarner","Incarner",-120,103,260,()=>Mode(false));
             ButtonAt(safe,"Carnet","Carnet",145,103,244,()=>Show("Carnet"));
             ButtonAt(safe,"Sac","Sac",393,103,228,()=>Show("Sac"));
             BuildMapMenu();
+            BuildChrome();
             sheet=Box(safe,"Fiche",0,390,1032,780,ink);
-            Box(sheet,"Bois",0,771,1032,18,new Color32(142,83,50,255)).GetComponent<Image>().raycastTarget=false;
-            Box(sheet,"Filet",0,762,990,4,gold).GetComponent<Image>().raycastTarget=false;
+            BuildDockTable();
+
             title=Label(Box(sheet,"Titre",0,704,990,110,Color.clear),"",55,gold);
             description=Label(Box(sheet,"Détails",0,474,972,322,Color.clear),"",40,cream);
             action=ButtonAt(sheet,"Action","",0,230,966,Confirm).GetComponent<Button>();
@@ -212,10 +220,10 @@ namespace Valley.Presentation
             Map.Path.Clear();
             steering=Vector2.zero;
             Actor=ProjectedPosition;
-            village.color=Village?gold:slate;
-            incarnate.color=Village?slate:gold;
-            village.GetComponentInChildren<Text>().color=Village?ink:cream;
-            incarnate.GetComponentInChildren<Text>().color=Village?cream:ink;
+            village.color=Village?selectedPaper:paper;
+            incarnate.color=Village?paper:selectedPaper;
+            village.GetComponentInChildren<Text>().color=Village?gold:cream;
+            incarnate.GetComponentInChildren<Text>().color=Village?cream:gold;
             hint.text=Objective;
             Recenter();
             SaveLocation();

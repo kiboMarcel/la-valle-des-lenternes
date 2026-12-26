@@ -17,10 +17,17 @@ public class StartupTests : IsolatedProfile
         var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
         view.Visit((12,8));
         yield return null;
+        var table=GameObject.Find("Coût du ponton");
+        Assert.NotNull(table);
+        foreach(var column in new[]{"Coût bois","Stock bois","Coût pierre","Stock pierre"})
+        {
+            var value=table.transform.Find(column).GetComponentInChildren<Text>();
+            Assert.AreEqual(column switch {"Coût bois"=>"4","Stock bois"=>"6","Coût pierre"=>"2",_=>"3"},value.text);
+        }
         var details=GameObject.Find("Détails").GetComponentInChildren<Text>();
         details.fontSize=60;
         Canvas.ForceUpdateCanvases();
-        Assert.That(details.text,Does.Contain("4 bois").And.Contain("2 pierres").And.Contain("pêche"));
+        Assert.That(details.text,Does.Contain("pêche"));
         Assert.LessOrEqual(details.preferredHeight,((RectTransform)details.transform.parent).rect.height);
     }
 
@@ -51,6 +58,8 @@ public class StartupTests : IsolatedProfile
         yield return SceneManager.LoadSceneAsync("World");
         yield return null;
         var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        foreach(var id in new[]{"Pause","Village","Incarner","Carnet","Sac","MapMenu"})
+            Assert.IsFalse(GameObject.Find(id).GetComponentInChildren<Valley.Presentation.HudIcon>().raycastTarget,id);
         GameObject.Find("MapMenu").GetComponent<Button>().onClick.Invoke();
         CheckFormats(view,false);
     }

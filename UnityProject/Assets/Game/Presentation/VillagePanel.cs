@@ -30,7 +30,7 @@ namespace Valley.Presentation
 
         void BuildLifeUI()
         {
-            var clock=ButtonAt(safe,"Life","",151,-99,258,Home,1);
+            var clock=ButtonAt(safe,"Life","",185,-99,320,Home,1);
             clockText=clock.GetComponentInChildren<Text>();
             RegisterText(clockText,37);
             offerButton=ButtonAt(safe,"Offer","Rencontre",275,-406,464,Offer,1);

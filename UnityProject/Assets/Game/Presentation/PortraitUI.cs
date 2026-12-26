@@ -137,7 +137,7 @@ namespace Valley.Presentation
             bool guided=ShowFirstTarget;
             if(guided!=stepButton.gameObject.activeSelf) stepButton.gameObject.SetActive(guided);
             if(guided)
-                stepLabel.text=NeedsVillage?"Passer en mode Village":FirstStage switch {
+                stepLabel.text=NeedsVillage?"Mode Village":FirstStage switch {
                     1=>"Examiner la lanterne", 2=>"Voir le ponton", 3=>"Ouvrir la pêche",
                     4=>"Parler à Mina", _=>"Voir la lanterne"
                 };
@@ -170,6 +170,7 @@ namespace Valley.Presentation
                 PlayerPrefs.SetInt(Pref+"text",percent);
                 PlayerPrefs.Save();
                 foreach(var entry in baseSizes) ApplyText(entry.Key,entry.Value);
+                LayoutChrome();
                 SettingsPage();
             });
             Choice("Help","Aide"+State(hints),()=>{

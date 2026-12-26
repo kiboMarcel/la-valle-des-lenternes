@@ -132,7 +132,7 @@ namespace Valley.Presentation
                     description.text="Coût : "+Required(cost)+"\nStock : "+Required(state.stock)+"\n";
                     description.text+=gather
                         ? "Récoltes nécessaires\nBois × "+plan[0]+"   Pierre × "+plan[1]+"   Fibre × "+plan[2]+"\nSans réparation automatique."
-                        : "La réparation ouvre la pêche.";
+                        : "La réparation donne accès à la pêche.";
                     verb=gather?"Réunir le nécessaire":"Réparer";
                     order=new Order(gather?"lot":"B01",state.revision);
                     close.text="Annuler";
@@ -154,6 +154,9 @@ namespace Valley.Presentation
                 }
             }
             QuestSheet(id,ref verb);
+            bool repair=id=="Ponton" && !DockBuilt && verb=="Réparer";
+            if(repair) description.text="La réparation donne accès à la pêche.";
+            DockLayout(repair);
             actionLabel.text=verb??"";
             action.gameObject.SetActive(verb!=null);
             if(session.Locked || session.Pending)
