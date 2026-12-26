@@ -61,6 +61,12 @@ public class ShorePlayTests : IsolatedProfile
             Assert.Greater(mesh.vertexCount,100,name);
             Assert.Greater(mesh.bounds.size.z,.2f,name);
         }
+        foreach(var path in new[]{"Nao/Visage/Regard","Mina/Visage/Regard","Tom/Regard"})
+        {
+            var eyes=GameObject.Find(path);
+            Assert.IsNotNull(eyes,path);
+            Assert.Greater(eyes.GetComponent<MeshFilter>().sharedMesh.bounds.size.x,.15f);
+        }
         var foot=GameObject.Find("Nao/Pas gauche").transform;
         var rest=foot.localRotation;
         view.Steer(new Vector2(60,0));

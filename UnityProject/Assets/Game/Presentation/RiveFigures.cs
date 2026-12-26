@@ -7,7 +7,14 @@ namespace Valley.Presentation
     {
         const int Hair=0x282132,Skin=0xffc386,Straw=0xe2ac58,Silk=0xf9dd9e;
         readonly Transform[] feet=new Transform[2],arms=new Transform[2];
-        Transform tail,minaHead;
+        Transform tail,minaHead,naoHead;
+        readonly Transform[] gazes=new Transform[3],idleArms=new Transform[2];
+        static void Eye(RiveMesh eyes,int side,float z)
+        {
+            float x=side*.081f;
+            eyes.Pebble(x,0,z,.026f,.037f,.018f,Hair);
+            eyes.Pebble(x-.006f,.013f,z+.016f,.009f,.01f,.006f,0xfff7de,6);
+        }
         float stride;
         GameObject Part(GameObject parent,string label,RiveMesh mesh,V offset)
         {
@@ -21,8 +28,8 @@ namespace Valley.Presentation
             int cloth=hero?0x284663:0xa93930;
             int trim=hero?0x436b7d:0xdd5937;
             var body=new RiveMesh();
-            body.Round(0,.24f,0,.223f,.146f,.29f,cloth,.81f,12);
-            body.Round(0,.24f,0,.226f,.22f,.026f,trim,.82f,12);
+            body.Round(0,.24f,0,.211f,.146f,.29f,cloth,.81f,12);
+            body.Round(0,.24f,0,.214f,.211f,.026f,trim,.82f,12);
             body.Round(0,.51f,0,.147f,.192f,.2f,trim,.76f,12);
             body.Round(0,.452f,0,.18f,.172f,.105f,hero?0xce5333:0xffb743,.87f,12);
             body.Round(0,.5f,0,.182f,.178f,.018f,Silk,.87f,12);
@@ -32,15 +39,28 @@ namespace Valley.Presentation
             body.Face(new V(.14f,.716f,.105f),new V(.085f,.716f,.137f),
                 new V(-.088f,.55f,.145f),new V(-.035f,.55f,.16f),Silk);
             body.Round(0,.686f,0,.115f,.11f,.092f,hero?0xcb4d27:Silk);
+            for(int i=-3;i<=3;i++)
+            {
+                float a=i*.39f;
+                V Fold(float angle,float h,float r)=>new V(Mathf.Sin(angle)*r,h,Mathf.Cos(angle)*r*.81f);
+                body.Face(Fold(a-.052f,.268f,.21f),Fold(a+.052f,.268f,.21f),
+                    Fold(a+.012f,.45f,.163f),Fold(a-.012f,.45f,.163f),hero?0x355673:0xc54934);
+            }
+            body.Pebble(0,.497f,.159f,.035f,.033f,.019f,Straw);
             var obj=Make(hero?"Nao":"Mina",body);
             obj.transform.localPosition=hero?V.zero:Site("Mina");
             obj.transform.localRotation=Quaternion.Euler(0,hero?65:15,0);
             var head=new RiveMesh();
+            var eyes=new RiveMesh();
+            for(int i=-1;i<=1;i++)
+                head.Pebble(.019f*i,.079f+.006f*i*i,.224f-.004f*i*i,.014f,.006f,.005f,0x8a3729,6);
             head.Pebble(0,.18f,-.02f,.235f,.236f,.222f,Hair,14);
             head.Pebble(0,.148f,.045f,.203f,.186f,.197f,Skin,14);
             foreach(int side in new[]{-1,1})
             {
-                head.Pebble(side*.078f,.15f,.222f,.021f,.036f,.014f,Hair);
+                Eye(eyes,side,.222f);
+                head.Pebble(side*.081f,.218f,.212f,.041f,.009f,.009f,Hair);
+                head.Pebble(side*.196f,.134f,.039f,.029f,.043f,.035f,Skin);
                 head.Pebble(side*.115f,.106f,.201f,.035f,.012f,.01f,0xee855f);
                 head.Pebble(side*.185f,.179f,.103f,.04f,.135f,.05f,Hair);
                 head.Pebble(side*.072f,.286f,.144f,.106f,.053f,.054f,Hair);
@@ -50,13 +70,18 @@ namespace Valley.Presentation
                 leg.Pebble(0,-.264f,.032f,.078f,.046f,.117f,Hair);
                 var foot=Part(obj,side<0?"Pas gauche":"Pas droit",leg,new V(.094f*side,.306f,0));
                 var sleeve=new RiveMesh();
-                sleeve.Round(0,-.236f,0,.095f,.084f,.235f,cloth);
+                sleeve.Round(0,-.236f,0,.099f,.073f,.235f,cloth);
+                sleeve.Pebble(0,-.009f,0,.075f,.06f,.074f,trim);
+                sleeve.Round(0,-.167f,0,.094f,.092f,.013f,trim);
+                for(int j=-1;j<=1;j++)
+                    sleeve.Pebble(j*.04f,-.118f+.016f*j*j,.078f-.01f*j*j,.013f,.019f,.009f,Silk,6);
                 sleeve.Round(0,-.22f,0,.098f,.098f,.032f,Silk);
                 sleeve.Pebble(0,-.255f,.016f,.06f,.068f,.061f,Skin);
                 var arm=Part(obj,"Manche",sleeve,new V(side*.168f,.673f,0));
                 arm.transform.localRotation=Quaternion.Euler(-14,0,side*13);
                 if(hero){feet[side<0?0:1]=foot.transform;arms[side<0?0:1]=arm.transform;}
-                else head.Pebble(side*.16f,.235f,-.182f,.105f,.11f,.114f,Hair);
+                else idleArms[side<0?0:1]=arm.transform;
+                if(!hero)head.Pebble(side*.16f,.235f,-.182f,.105f,.11f,.114f,Hair);
             }
             if(hero)
             {
@@ -81,12 +106,15 @@ namespace Valley.Presentation
                 head.Pebble(-.275f,.358f,.01f,.054f,.057f,.045f,0xffb633);
             }
             var face=Part(obj,"Visage",head,new V(0,.74f,0));
-            if(!hero)minaHead=face.transform;
+            gazes[hero?0:1]=Part(face,"Regard",eyes,V.up*.15f).transform;
+            if(hero)naoHead=face.transform;
+            else minaHead=face.transform;
             return obj;
         }
         void MakeCat()
         {
             var m=new RiveMesh();
+            var eyes=new RiveMesh();
             m.Pebble(0,.21f,-.036f,.154f,.199f,.163f,0xcd6832);
             m.Pebble(0,.193f,.079f,.11f,.164f,.079f,Silk);
             m.Pebble(0,.411f,.021f,.194f,.175f,.168f,0xe08039,12);
@@ -94,13 +122,22 @@ namespace Valley.Presentation
             for(int i=-1;i<=1;i+=2)
             {
                 m.Round(.116f*i,.5f,.031f,.088f,.008f,.161f,0xb45629,.66f,5);
-                m.Pebble(.081f*i,.421f,.178f,.022f,.032f,.017f,Hair);
+                Eye(eyes,i,.178f);
+                m.Pebble(.052f*i,.533f,.126f,.013f,.046f,.015f,0x934523);
+                m.Pebble(.046f*i,.352f,.19f,.052f,.036f,.023f,0xfff0ce);
+                for(int j=-1;j<=1;j++)
+                {
+                    var p=new V(.073f*i,.36f+j*.012f,.204f);
+                    var q=new V(.227f*i,.36f+j*.044f,.151f);
+                    m.Face(p-V.up*.004f,p+V.up*.004f,q+V.up*.002f,q-V.up*.002f,Silk);
+                }
                 m.Pebble(.079f*i,.066f,.102f,.066f,.058f,.092f,Silk);
             }
             m.Pebble(0,.381f,.205f,.022f,.016f,.01f,Hair);
             m.Round(0,.264f,0,.162f,.16f,.037f,0xc83426);
             m.Pebble(0,.251f,.164f,.031f,.033f,.025f,Straw);
             var cat=Make("Tom",m);
+            gazes[2]=Part(cat,"Regard",eyes,V.up*.421f).transform;
             cat.transform.localPosition=Site("Tom");
             cat.transform.localRotation=Quaternion.Euler(0,24,0);
             var plume=new RiveMesh();
@@ -124,14 +161,27 @@ namespace Valley.Presentation
                 var dir=ShoreView.Grid(f.move);
                 var turn=Quaternion.LookRotation(new V(dir.x,0,dir.y));
                 nao.transform.localRotation=Quaternion.RotateTowards(nao.transform.localRotation,turn,Time.deltaTime*720);
-                stride+=Time.deltaTime*(f.move.magnitude>128?16:10);
+                stride+=Time.deltaTime*Mathf.Clamp(f.move.magnitude*.09f,8,16);
             }
-            float swing=walking?Mathf.Sin(stride)*32:0;
+            float swing=walking?Mathf.Sin(stride)*28:0;
+            float breath=f.calm?0:Mathf.Sin(time*2.2f);
+            float bob=f.calm||!walking?0:Mathf.Abs(Mathf.Sin(stride));
+            naoHead.localPosition=V.up*(.74f+.009f*breath+.019f*bob);
+            naoHead.localRotation=Quaternion.Euler(-7+2*bob,0,swing*.076f);
+            minaHead.localPosition=V.up*(.74f+.011f*breath);
+            for(int i=0;i<gazes.Length;i++)
+            {
+                float phase=(time+1.17f*i)%(3.7f+.43f*i);
+                float open=f.calm?1:Mathf.SmoothStep(.09f,1,Mathf.Abs(phase-.12f)/.12f);
+                gazes[i].localScale=new V(1,open,1);
+            }
             for(int i=0;i<2;i++)
             {
                 int sign=i==0?-1:1;
+                idleArms[i].localRotation=Quaternion.Euler(-17+breath*2,0,sign*(12+breath));
+                feet[i].localPosition=new V(sign*.094f,.306f+(walking ? .034f*Mathf.Max(0,sign*Mathf.Cos(stride)):0),0);
                 feet[i].localRotation=Quaternion.Euler(sign*swing,0,0);
-                arms[i].localRotation=Quaternion.Euler(-10-sign*swing*.72f,0,sign*13);
+                arms[i].localRotation=Quaternion.Euler(-10-sign*swing*.72f+breath*1.5f,0,sign*13);
             }
             tail.localRotation=Quaternion.Euler(0,f.calm?0:Mathf.Sin(time*2)*21,0);
             minaHead.localRotation=Quaternion.Euler(0,f.calm?0:Mathf.Sin(time*1.3f)*12,0);
