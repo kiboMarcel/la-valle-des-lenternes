@@ -95,7 +95,9 @@ namespace Valley.Presentation
             Landscape();
             broken=Dock(false);whole=Dock(true);roof=Canopy();
             nao=Traveler(true); shadow=Shade(V.zero,.29f);
-            MakeCat(); Shade(Site("Tom"),.241f);
+            MakeCat();
+            tomShade=Shade(home,.241f).transform;
+            BuildRiverLife();
             Traveler(false); Shade(Site("Mina"),.29f);
             var nets=new RiveMesh();
             for(int i=0;i<3;i++)
@@ -150,7 +152,8 @@ namespace Valley.Presentation
             rain.transform.localPosition=V.up*(4-t*4%4);
             var actor=new V(f.actor.x,0,f.actor.y);
             nao.transform.localPosition=shadow.transform.localPosition=actor;
-            AnimateFigures(f,t);
+            RiverLife(f);
+            AnimateFigures(f,lifeTime);
             bool Hides(V p,float w,float h)
             {
                 V delta=p-actor;

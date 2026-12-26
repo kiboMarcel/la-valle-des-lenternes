@@ -131,14 +131,22 @@ namespace Valley.Presentation
                     var q=new V(.227f*i,.36f+j*.044f,.151f);
                     m.Face(p-V.up*.004f,p+V.up*.004f,q+V.up*.002f,q-V.up*.002f,Silk);
                 }
-                m.Pebble(.079f*i,.066f,.102f,.066f,.058f,.092f,Silk);
+
             }
             m.Pebble(0,.381f,.205f,.022f,.016f,.01f,Hair);
             m.Round(0,.264f,0,.162f,.16f,.037f,0xc83426);
             m.Pebble(0,.251f,.164f,.031f,.033f,.025f,Straw);
             var cat=Make("Tom",m);
             gazes[2]=Part(cat,"Regard",eyes,V.up*.421f).transform;
-            cat.transform.localPosition=Site("Tom");
+            tom=cat.transform;
+            home=tom.localPosition=Site("Tom");
+            for(int j=0;j<4;j++)
+            {
+                var paw=new RiveMesh();
+                paw.Pebble(0,0,0,.063f,.058f,.085f,Silk);
+                paw.Round(0,.025f,0,.047f,.054f,.11f,0xcd6832);
+                paws[j]=Part(cat,"Patte",paw,V.zero).transform;
+            }
             cat.transform.localRotation=Quaternion.Euler(0,24,0);
             var plume=new RiveMesh();
             for(int i=0;i<7;i++)plume.Pebble(.043f*i,.009f*i*i,0,.061f,.071f,.052f,i%3==0?0x994223:Straw);

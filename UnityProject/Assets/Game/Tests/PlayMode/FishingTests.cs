@@ -9,6 +9,45 @@ using Valley.Infrastructure;
 
 public class FishingTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator DockPreviewIsReversible()
+    {
+        yield return SceneManager.LoadSceneAsync("World");
+        yield return null;
+        var view=Object.FindFirstObjectByType<ShoreView>();
+        void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
+        Click("Pause"); Click("Rive3D"); Click("Village");
+        yield return null;
+        yield return null;
+        Assert.NotNull(GameObject.Find("Nénuphars"));
+        Assert.NotNull(GameObject.Find("Ponton brisé"));
+        view.Visit((12,8));
+        yield return null;
+        yield return null;
+        Assert.NotNull(GameObject.Find("Tracé du ponton"));
+        Assert.IsNull(GameObject.Find("Éclats de restauration"));
+        Click("Fermer");
+        yield return null;
+        yield return null;
+        Assert.NotNull(GameObject.Find("Ponton brisé"));
+        Assert.IsNull(GameObject.Find("Tracé du ponton"));
+        Assert.False(view.DockBuilt);
+        view.Visit((12,8));
+        var button=GameObject.Find("Action").GetComponent<Button>();
+        button.onClick.Invoke();
+        button.onClick.Invoke();
+        yield return null;
+        yield return null;
+        Assert.NotNull(GameObject.Find("Ponton restauré"));
+        Assert.NotNull(GameObject.Find("Éclats de restauration"));
+        Click("Pause");
+        yield return null;
+        yield return null;
+        Assert.IsNull(GameObject.Find("Éclats de restauration"));
+        var saved=new FileStore(root).Load().Profile;
+        Assert.True(saved.dock);
+        CollectionAssert.AreEqual(new[]{2,1,0},saved.stock);
+    }
+
     [UnityTest] public IEnumerator GuidedFirstLight()=>RunGuide(false);
     [UnityTest] public IEnumerator GuidedFirstLightInVolume()=>RunGuide(true);
     static void CaptureScene(string file)

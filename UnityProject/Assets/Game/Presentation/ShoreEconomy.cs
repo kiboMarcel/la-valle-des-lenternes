@@ -190,6 +190,7 @@ namespace Valley.Presentation
             }
             Back();
             if(!accepted) { hint.text=session.Notice; return; }
+            if(InPreview && cmd.Action=="B01" && DockBuilt && !Story.calm) rive.CelebrateDock();
             int i=System.Array.IndexOf(Catalog.Resources,cmd.Action);
             if(i>=0) DisplayStock(session.State.stock,before.stock);
             hint.text=i>=0?"Récolte   +"+(session.State.stock[i]-before.stock[i])+" "+cmd.Action:
