@@ -18,10 +18,10 @@ namespace Valley.Presentation
         readonly int[] plotIds=new int[3];
         GameObject extras,broken,whole,roof,marker,ribbon,flame,rain,nao,shadow,upgrade;
         readonly U[] coords=new U[4];
-        Mesh actorMesh;
+        V lookAhead;
         float blend,from,to,elapsed;
-        bool ready,away,left;
-        int pose=-1;
+        bool ready;
+
         public float ProjectionScale {get;private set;}=1;
         public void SetVisible(bool visible)=>gameObject.SetActive(visible);
         public U ScreenToGrid(U screen)
@@ -62,7 +62,7 @@ namespace Valley.Presentation
             coords[3]=new U(x+w,y)/2048;
             mesh.uv=coords;
         }
-        GameObject Figure(string label,V pos,float width,float height,int id)
+        GameObject Figure(string label,V pos,float width,float height)
         {
             var m=new RiveMesh();
             var r=new V(.707107f,0,-.707107f)*(width*.5f);
@@ -71,18 +71,11 @@ namespace Valley.Presentation
             m.Face(b-r,b-r+up,b+r+up,b+r,0xffffff,155);
             var obj=Make(label,m);
             obj.transform.localPosition=pos;
-            var mesh=obj.GetComponent<MeshFilter>().sharedMesh;
-            if(id<0)actorMesh=mesh;
-            else
-            {
-                float trim=id==4?.054f:.024f;
-                Atlas(mesh,512+512*(id%3/3f+.005f),341*((id<3?.502f:.002f)+trim),512*(1f/3-.01f),341*(.496f-trim));
-            }
             var sh=new RiveMesh();
             sh.Round(0,.025f,0,0,width*.245f,0,0x595637,.84f);
             var disc=Make("Ombre",sh);
             disc.transform.localPosition=pos;
-            if(id<0)shadow=disc;
+
             return obj;
         }
         internal void Build(Dictionary<(int x,int y),string> data)
@@ -104,9 +97,9 @@ namespace Valley.Presentation
             paint.SetVector("_Sun",new Vector4(.65f,.72f,-.24f,0));
             Landscape();
             broken=Dock(false);whole=Dock(true);roof=Canopy();
-            nao=Figure("Nao",V.zero,.88f,1.15f,-1);
-            Figure("Tom",Site("Tom"),.77f,.71f,4);
-            Figure("Mina",Site("Mina"),1,.97f,1);
+            nao=Traveler(true); shadow=Shade(V.zero,.29f);
+            MakeCat(); Shade(Site("Tom"),.241f);
+            Traveler(false); Shade(Site("Mina"),.29f);
             var nets=new RiveMesh();
             for(int i=0;i<3;i++)
             {
@@ -149,12 +142,24 @@ namespace Valley.Presentation
             eye.orthographicSize=size;
             ProjectionScale=Screen.height/(2*size*f.canvasScale*Unit);
             eye.transform.position=new V(f.center.x,0,-f.center.y)-eye.transform.forward*40;
-            if(!f.matched) eye.transform.position+=eye.transform.right*(.31f*(1-blend));
+            if(!f.matched)
+            {
+                eye.transform.position+=eye.transform.right*(.31f*(1-blend));
+                var dir=ShoreView.Grid(f.move);
+                var lead=new V(dir.x,0,-dir.y);
+                var target=V.ClampMagnitude(lead*.22f,.53f);
+                lookAhead=f.calm||f.village||!f.follow?V.zero:
+                    V.Lerp(lookAhead,target,1-Mathf.Exp(-Time.unscaledDeltaTime*6));
+                eye.transform.position+=lookAhead;
+            }
+            else lookAhead=V.zero;
             eye.backgroundColor=new Color32(41,88,101,255);
             eye.allowMSAA=!f.low;
             paint.SetColor("_Tint",f.phase==3?new Color(.39f,.5f,.75f):f.phase==2?new Color(1,.71f,.58f):
                 f.wet?new Color(.76f,.88f,.91f):Color.white);
             paint.SetFloat("_Wind",f.low||f.calm?0:1);
+            var lamp=flame.transform.position;
+            paint.SetVector("_Lamp",new Vector4(lamp.x,.76f,lamp.z,f.lit?(f.phase==3?1:.36f):0));
             extras.SetActive(!f.low);ribbon.SetActive(f.showRibbon);
             broken.SetActive(!f.built);whole.SetActive(f.built);
             upgrade.SetActive(f.upgraded);
@@ -164,21 +169,7 @@ namespace Valley.Presentation
             rain.transform.localPosition=V.up*(4-t*4%4);
             var actor=new V(f.actor.x,0,f.actor.y);
             nao.transform.localPosition=shadow.transform.localPosition=actor;
-            bool walking=f.move.sqrMagnitude>.001f;
-            if(walking)
-            {
-                if(Mathf.Abs(f.move.x)>.01f) left=f.move.x<0;
-                if(Mathf.Abs(f.move.y)>.01f) away=f.move.y>0;
-            }
-            int row=(walking?0:2)+(away?1:0);
-            int frame=walking?(int)(t*(f.move.magnitude>128?16:10))%6:(int)(t*2)%4;
-            int key=frame+row*6+(left?24:0);
-            if(key!=pose)
-            {
-                pose=key;
-                float x=(193+236*frame)/1536f;
-                Atlas(actorMesh,1024+1024*(x+(left?.064f:-.064f)),683*(.764f-row*.25f),1024*(left?-.128f:.128f),683*.234f);
-            }
+            AnimateFigures(f,t);
             bool Hides(V p,float w,float h)
             {
                 V delta=p-actor;
@@ -196,7 +187,7 @@ namespace Valley.Presentation
                 plotIds[i]=id;
                 if(id==0){if(plots[i])plots[i].SetActive(false);continue;}
                 var point=Shore.Plot(i);
-                if(!plots[i]) plots[i]=Figure("Parcelle",new V(point.x+.5f,0,point.y+.5f),2.3f,2.3f,0);
+                if(!plots[i]) plots[i]=Figure("Parcelle",new V(point.x+.5f,0,point.y+.5f),2.3f,2.3f);
                 plots[i].SetActive(true);
                 Atlas(plots[i].GetComponent<MeshFilter>().sharedMesh,1027+(id==6?512:0),id==4?1539:1027,506,506);
             }

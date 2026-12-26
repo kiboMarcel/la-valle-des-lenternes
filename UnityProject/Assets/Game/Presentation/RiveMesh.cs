@@ -11,14 +11,14 @@ namespace Valley.Presentation
         readonly List<Color32> colors=new List<Color32>();
         readonly List<Vector2> uv=new List<Vector2>();
         readonly List<int> indices=new List<int>();
-        public void Face(V a,V b,V c,V d,int rgb,byte glow=0,bool water=false)
+        public void Face(V a,V b,V c,V d,int rgb,byte glow=0,bool water=false,bool soil=false)
         {
             int n=vertices.Count;
             vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
             for(int i=0;i<4;i++)
             {
                 colors.Add(new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,glow));
-                uv.Add(new Vector2(water?-2:-1,0));
+                uv.Add(new Vector2(soil?-3:water?-2:-1,0));
             }
             indices.Add(n);indices.Add(n+1);indices.Add(n+2);
             indices.Add(n);indices.Add(n+2);indices.Add(n+3);
@@ -44,6 +44,18 @@ namespace Valley.Presentation
                 if(height!=0) Face(center+d*r,upper+d*top,upper+e*top,center+e*r,c,glow);
                 if(top>0) Face(upper,upper+top*e,upper+top*d,upper,c,glow);
             }
+        }
+        public void Pebble(float x,float h,float z,float w,float v,float d,int color,int n=9)
+        {
+            // Ellipsoïde aplati, sans disques internes entre les anneaux.
+            V Point(int i,int j)
+            {
+                float a=2*Mathf.PI*i/n,b=(j/5f-.5f)*Mathf.PI;
+                return new V(x+w*Mathf.Cos(a)*Mathf.Cos(b),h+v*Mathf.Sin(b),z+d*Mathf.Sin(a)*Mathf.Cos(b));
+            }
+            for(int j=0;j<5;j++)
+            for(int i=0;i<n;i++)
+                Face(Point(i,j),Point(i,j+1),Point(i+1,j+1),Point(i+1,j),color);
         }
         public Mesh Finish()
         {

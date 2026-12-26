@@ -83,7 +83,7 @@ namespace Valley.Presentation
             rive.Present(new RiveFrame{
                 actor=Grid(Actor),center=center,goal=new Vector2(goal.Item1,goal.Item2),
                 scale=Scale,canvasScale=canvas.scaleFactor,village=Village,low=low,matched=matched,
-                phase=LocalLight,lit=Lit,wet=Story.l2&&!Festival,calm=Story.calm,move=Motion,
+                phase=LocalLight,lit=Lit,wet=Story.l2&&!Festival,calm=Story.calm,move=Motion,follow=!Open && previewUntil<=0,
                 guide=!Open && (ShowFirstTarget || Lit),built=DockBuilt||DockPreview,
                 upgraded=Life.Upgraded(1),showRibbon=!Life.Has(0),plots=(Life.plots[0],Life.plots[1],Life.plots[2])
             });
@@ -93,7 +93,7 @@ namespace Valley.Presentation
     internal struct RiveFrame
     {
         public Vector2 actor,center,goal,move;
-        public bool village,low,matched,lit,wet,calm,guide,built,upgraded,showRibbon;
+        public bool village,low,matched,lit,wet,calm,guide,built,upgraded,showRibbon,follow;
         public float scale,canvasScale;
         public int phase;
         public (int a,int b,int c) plots;

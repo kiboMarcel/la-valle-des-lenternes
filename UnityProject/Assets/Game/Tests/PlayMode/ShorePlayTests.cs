@@ -30,6 +30,51 @@ public class ShorePlayTests : IsolatedProfile
         Assert.NotNull(rig);
         var camera=rig.GetComponent<Camera>();
         Assert.True(camera.orthographic);
+        if(System.Environment.GetEnvironmentVariable("VALLEE_RIVE_CAPTURE")=="1")
+        {
+            var frame=new RenderTexture(1080,2400,24);
+            var image=new Texture2D(1080,2400,TextureFormat.RGB24,false);
+            var previous=RenderTexture.active;
+            try
+            {
+                camera.targetTexture=frame;
+                camera.Render();
+                RenderTexture.active=frame;
+                image.ReadPixels(new Rect(0,0,1080,2400),0,0);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(UnityEngine.Application.dataPath,
+                    "..","..","Artifacts","V01-Relief-Editor.rgb"),image.GetRawTextureData());
+            }
+            finally
+            {
+                RenderTexture.active=previous;
+                camera.targetTexture=null;
+                frame.Release();
+                Object.Destroy(frame);
+                Object.Destroy(image);
+            }
+        }
+        foreach(string name in new[]{"Nao","Mina","Tom"})
+        {
+            var figure=GameObject.Find(name);
+            Assert.NotNull(figure,name);
+            var mesh=figure.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(mesh.vertexCount,100,name);
+            Assert.Greater(mesh.bounds.size.z,.2f,name);
+        }
+        var foot=GameObject.Find("Nao/Pas gauche").transform;
+        var rest=foot.localRotation;
+        view.Steer(new Vector2(60,0));
+        view.Advance(.09f);
+        yield return null;
+        yield return null;
+        Assert.Greater(Quaternion.Angle(rest,foot.localRotation),.001f);
+        view.Steer(Vector2.zero);
+        var stopped=view.Actor;
+        yield return null;
+        yield return null;
+        Assert.AreEqual(stopped,view.Actor);
+        Assert.Less(Quaternion.Angle(rest,foot.localRotation),.01f);
+        initial=stopped;
         var origin=camera.WorldToScreenPoint(new Vector3(6,0,-8));
         var east=camera.WorldToScreenPoint(new Vector3(7,0,-8))-origin;
         var south=camera.WorldToScreenPoint(new Vector3(6,0,-9))-origin;

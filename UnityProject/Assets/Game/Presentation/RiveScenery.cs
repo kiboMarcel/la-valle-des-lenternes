@@ -48,16 +48,15 @@ namespace Valley.Presentation
                 bool tree=!path&&!sites.ContainsKey((x,z))&&!Shore.Dock((x,z)) &&
                     (shore && (x*3+z)%4!=0 || (x*7+z*11)%13==0 && (z<6 || z>11));
                 var a=new V(x-.5f,0,z-.5f);
-                int color=path?0xe2bd80:((x*7+z*13)%3==0?0x91af68:0x93b36a);
-                m.Face(a,a+V.forward,a+V.forward+V.right,a+V.right,color);
+                m.Face(a,a+V.forward,a+V.forward+V.right,a+V.right,0xffffff,soil:true);
                 if(path)
                 {
-                    for(int k=0;k<8;k++)
+                    for(int k=0;k<3;k++)
                     {
-                        float along=(k+.5f)/8-.5f;
-                        float side=k%2==0?.46f:-.46f;
+                        float along=(k+.5f)/3-.5f;
+                        float side=F()*.32f-.16f;
                         float px=x+(x==6?side:along),pz=z+(x==6?along:side);
-                        detail.Round(px,.006f,pz,0,.06f+F()*.10f,0,0xd9b87b,1,6);
+                        detail.Round(px,.006f,pz,0,.04f+F()*.068f,0,0xd9b87b,.64f,7);
                     }
                 }
                 if(shore)
@@ -71,6 +70,8 @@ namespace Valley.Presentation
                 {
                     var pine=new RiveMesh();
                     Pine(pine,0,0,.85f+F()*.5f,(x+z)%4==0);
+                    for(int j=0;j<4;j++)
+                        pine.Pebble(F()-.5f,.14f,F()-.5f,.21f,.14f,.194f,j%2==0?0x4c814c:0x85a449,6);
                     var obj=Make("Pin",pine);
                     obj.transform.localPosition=new V(x,0,z);
                     trees.Add(obj);
@@ -85,7 +86,9 @@ namespace Valley.Presentation
                         float h=.05f+F()*.09f;
                         var foot=new V(px,.01f,pz);
                         detail.Face(foot,foot+new V(.02f,h,.03f),foot+V.right*.045f,foot,j==0?0xffdb83:0x648c4f);
-                        if(j==0)detail.Round(px,.012f,pz,0,.13f+F()*.14f,0,0x83a75c,.74f,7);
+                        if(j==0 && (x+z)%3==0)
+                            for(int k=0;k<4;k++)
+                                detail.Round(px+.16f*F(),h*.7f,pz+.16f*F(),.028f,.05f,.035f,k==0?0xffb439:0xffe5ab,1,5);
                     }
                 }
             }
