@@ -13,7 +13,28 @@ namespace Valley.Presentation
         int owner,partner;
         Vector2 start,last;
         float gap;
-        bool unfocused;
+        bool unfocused,showRing;
+        DirectionRing directionRing;
+
+        void UpdateRing(Vector2 delta)
+        {
+            if(!showRing || gesture!=Gesture.WorldMove || Open || Village || delta.magnitude<=Shore.Dead)
+            {
+                if(directionRing) directionRing.gameObject.SetActive(false);
+                return;
+            }
+            if(!directionRing)
+            {
+                directionRing=new GameObject("Direction",typeof(RectTransform),typeof(DirectionRing)).GetComponent<DirectionRing>();
+                directionRing.raycastTarget=false;
+                directionRing.transform.SetParent(canvas.transform,false);
+                directionRing.transform.SetSiblingIndex(safe.GetSiblingIndex());
+            }
+            directionRing.gameObject.SetActive(true);
+            directionRing.rectTransform.sizeDelta=Vector2.one*(112*Shore.PixelsPerDp(Screen.dpi)/canvas.scaleFactor);
+            directionRing.rectTransform.position=start;
+            directionRing.rectTransform.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
+        }
         readonly System.Collections.Generic.List<RaycastResult> hits=new System.Collections.Generic.List<RaycastResult>();
         bool OverHud(Vector2 p)
         {
@@ -26,7 +47,7 @@ namespace Valley.Presentation
         void CancelInput()
         {
             gesture=Gesture.SuppressedUntilAllReleased;
-            Steer(Vector2.zero);
+            UpdateRing(Vector2.zero); Steer(Vector2.zero);
         }
         void OnApplicationFocus(bool focused)
         {
@@ -55,13 +76,14 @@ namespace Valley.Presentation
                 if(tap) TapWorld(p);
                 return;
             }
+            UpdateRing(delta);
             if(!Open && gesture==Gesture.WorldMove) Steer(delta);
             if(!Open && gesture==Gesture.VillagePan) Drag((p-last)/canvas.scaleFactor);
             last=p;
         }
         void Pinch(Contact a,Contact b)
         {
-            Steer(Vector2.zero);
+            UpdateRing(Vector2.zero); Steer(Vector2.zero);
             if(Open || a.ended || b.ended || gesture==Gesture.HudOwned ||
                gesture==Gesture.SuppressedUntilAllReleased) { CancelInput(); return; }
             float distance=Vector2.Distance(a.screenPosition,b.screenPosition);
@@ -101,7 +123,7 @@ namespace Valley.Presentation
                 Single(-1,mouse.position.ReadValue(),mouse.leftButton.wasPressedThisFrame,mouse.leftButton.wasReleasedThisFrame);
                 return;
             }
-            if(gesture!=Gesture.Idle) { Steer(Vector2.zero); gesture=Gesture.Idle; }
+            if(gesture!=Gesture.Idle) { CancelInput(); gesture=Gesture.Idle; }
         }
     }
 }

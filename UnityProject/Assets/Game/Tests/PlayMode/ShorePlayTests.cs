@@ -11,6 +11,19 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 public class ShorePlayTests : IsolatedProfile
 {
+    [TestCase(1080,1920)]
+    [TestCase(1080,2340)]
+    [TestCase(1080,2400)]
+    public void FollowIsStable(int width,int height)
+    {
+        var size=new Vector2(width,height);
+        var center=CameraRig.Bound(new Vector2(9000,-9000),size,1,1);
+        Assert.AreEqual(new Vector2(1216,-1216),center);
+        var p=center;
+        for(int i=0;i<6;i++) p=CameraRig.Follow(p,Vector2.zero,.02f);
+        Assert.Less(Vector2.Distance(p,CameraRig.Follow(center,Vector2.zero,.12f)),.001f);
+    }
+
     [UnityTest] public IEnumerator CompareRive()
     {
         yield return SceneManager.LoadSceneAsync("World");
@@ -179,6 +192,8 @@ public class ShorePlayTests : IsolatedProfile
         settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
 #endif
         var screen=InputSystem.AddDevice<Touchscreen>();
+        const string pref="vallee.ui.ring";
+        int savedRing=PlayerPrefs.GetInt(pref,-1);
         void SendAt(int id,Vector2 p,Phase phase) =>
             InputSystem.QueueStateEvent(screen,new TouchState {
                 touchId=id,position=p,phase=phase
@@ -242,6 +257,16 @@ public class ShorePlayTests : IsolatedProfile
             yield return null;
             Assert.AreEqual(stationary,view.Actor,"Glissement depuis le HUD");
             Assert.False(view.Open);
+            void Press(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
+            Press("Pause"); Press("Settings");
+            var toggle=GameObject.Find("Ring").GetComponent<RectTransform>();
+            var close=GameObject.Find("RetourVillage").GetComponent<RectTransform>();
+            Assert.Greater(close.anchoredPosition.x-toggle.anchoredPosition.x,(toggle.rect.width+close.rect.width)/2);
+            if(savedRing!=1) Press("Ring");
+            Assert.AreEqual(1,PlayerPrefs.GetInt(pref));
+            view.Back();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Direction"));
             Send(3,.5f,Phase.Began);
             yield return null;
             Send(3,.78f,Phase.Moved);
@@ -249,9 +274,20 @@ public class ShorePlayTests : IsolatedProfile
             yield return null;
             view.Advance(.1f);
             Assert.AreNotEqual(ShoreView.Project((6,8)),view.Actor);
+            Assert.False(GameObject.Find("Direction").GetComponent<Graphic>().raycastTarget);
+            Send(3,.5f,Phase.Moved);
+            yield return null;
+            yield return null;
+            Assert.IsNull(GameObject.Find("Direction"));
+            Assert.False(view.Moving);
+            Send(3,.78f,Phase.Moved);
+            yield return null;
+            yield return null;
+            Assert.NotNull(GameObject.Find("Direction"));
             Send(4,.3f,Phase.Began);
             yield return null;
             yield return null;
+            Assert.IsNull(GameObject.Find("Direction"));
             var paused=view.Actor;
             view.Advance(.2f);
             Assert.AreEqual(paused,view.Actor,"Deux doigts doivent interrompre la marche");
@@ -300,6 +336,8 @@ public class ShorePlayTests : IsolatedProfile
         }
         finally
         {
+            if(savedRing<0) PlayerPrefs.DeleteKey(pref); else PlayerPrefs.SetInt(pref,savedRing);
+            PlayerPrefs.Save();
             InputSystem.RemoveDevice(screen);
             settings.backgroundBehavior=background;
 #if UNITY_EDITOR

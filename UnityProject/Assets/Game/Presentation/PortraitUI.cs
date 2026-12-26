@@ -22,6 +22,7 @@ namespace Valley.Presentation
         void ReadPreferences()
         {
             percent=Mathf.Clamp(PlayerPrefs.GetInt(Pref+"text",100),100,150);
+            showRing=PlayerPrefs.GetInt(Pref+"ring",0)!=0;
             hints=PlayerPrefs.GetInt(Pref+"help",1)!=0;
             sounds=PlayerPrefs.GetInt(Pref+"effects",1)!=0;
             tracks=PlayerPrefs.GetInt(Pref+"music",1)!=0;
@@ -178,11 +179,16 @@ namespace Valley.Presentation
             Choice("Calm","Mode calme"+State(Story.calm),()=>{ session.ToggleCalm(); SettingsPage(); });
             Choice("Music","Musique"+State(tracks),()=>{ tracks=!tracks; music.mute=!tracks; Save("music",tracks); });
             Choice("Sounds","Sons"+State(sounds),()=>{ sounds=!sounds; effects.mute=!sounds; Save("effects",sounds); });
+
             Choice("Vibration","Vibrations"+State(vibration),()=>{
                 vibration=!vibration;
                 if(vibration && UnityEngine.Application.isMobilePlatform) Handheld.Vibrate();
                 Save("vibration",vibration);
             });
+            Choice("Ring","Anneau"+State(showRing),()=>Save("ring",showRing=!showRing));
+            options[6].rectTransform.anchoredPosition=new Vector2(-247,76);
+            panelClose.sizeDelta=new Vector2(479,144);
+            panelClose.anchoredPosition=new Vector2(247,76);
         }
     }
 }

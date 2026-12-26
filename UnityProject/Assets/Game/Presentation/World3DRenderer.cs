@@ -18,10 +18,7 @@ namespace Valley.Presentation
         readonly int[] plotIds=new int[3];
         GameObject extras,broken,whole,roof,marker,ribbon,flame,rain,nao,shadow,upgrade;
         readonly U[] coords=new U[4];
-        V lookAhead;
-        float blend,from,to,elapsed;
-        bool ready;
-
+        readonly CameraRig rig=new CameraRig();
         public float ProjectionScale {get;private set;}=1;
         public void SetVisible(bool visible)=>gameObject.SetActive(visible);
         public U ScreenToGrid(U screen)
@@ -133,26 +130,10 @@ namespace Valley.Presentation
         }
         internal void Present(RiveFrame f)
         {
-            float next=f.village?1:0;
-            if(next!=to){from=blend;to=next;elapsed=0;}
-            elapsed+=Time.unscaledDeltaTime;
-            blend=!ready||f.calm?to:Mathf.Lerp(from,to,Mathf.SmoothStep(0,1,elapsed/.55f));
-            ready=true;
-            float size=f.matched?Screen.height/(2*f.scale*f.canvasScale*Unit):Mathf.Lerp(4.95f,8.5f,blend)*1.25f/f.scale;
-            eye.orthographicSize=size;
-            ProjectionScale=Screen.height/(2*size*f.canvasScale*Unit);
-            eye.transform.position=new V(f.center.x,0,-f.center.y)-eye.transform.forward*40;
-            if(!f.matched)
-            {
-                eye.transform.position+=eye.transform.right*(.31f*(1-blend));
-                var dir=ShoreView.Grid(f.move);
-                var lead=new V(dir.x,0,-dir.y);
-                var target=V.ClampMagnitude(lead*.22f,.53f);
-                lookAhead=f.calm||f.village||!f.follow?V.zero:
-                    V.Lerp(lookAhead,target,1-Mathf.Exp(-Time.unscaledDeltaTime*6));
-                eye.transform.position+=lookAhead;
-            }
-            else lookAhead=V.zero;
+            var pose=rig.Frame(f,Time.unscaledDeltaTime,Screen.height,Unit,eye.transform.right);
+            eye.orthographicSize=pose.size;
+            ProjectionScale=Screen.height/(2*pose.size*f.canvasScale*Unit);
+            eye.transform.position=new V(f.center.x,0,-f.center.y)-eye.transform.forward*40+pose.offset;
             eye.backgroundColor=new Color32(41,88,101,255);
             eye.allowMSAA=!f.low;
             paint.SetColor("_Tint",f.phase==3?new Color(.39f,.5f,.75f):f.phase==2?new Color(1,.71f,.58f):

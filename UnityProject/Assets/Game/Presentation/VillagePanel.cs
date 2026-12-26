@@ -16,6 +16,7 @@ namespace Valley.Presentation
         Image offerButton,beamButton;
         readonly Image[] options=new Image[8];
         int slotCount,minute=-1;
+        RectTransform panelClose;
         bool suspended,gazing;
         Point selectedCell;
         public bool PanelOpen=>panel && panel.gameObject.activeSelf;
@@ -47,7 +48,7 @@ namespace Valley.Presentation
             body=Label(Box(panel,"Texte",0,717,995,152,Color.clear),"",36,cream);
             for(int i=0;i<options.Length;i++)
                 options[i]=ButtonAt(panel,"Choix"+i,"",0,0,479,()=>{});
-            ButtonAt(panel,"RetourVillage","Fermer",0,76,960,Back);
+            panelClose=ButtonAt(panel,"RetourVillage","Fermer",0,76,960,Back).rectTransform;
             panel.gameObject.SetActive(false);
             BuildSound();
         }
@@ -88,6 +89,8 @@ namespace Valley.Presentation
             body.text=text;
             Ghost=-1;
             sceneId=0;
+            panelClose.sizeDelta=new Vector2(960,144);
+            panelClose.anchoredPosition=new Vector2(0,76);
             slotCount=0;
             foreach(var item in options) item.gameObject.SetActive(false);
             Refresh();

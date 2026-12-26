@@ -185,17 +185,7 @@ namespace Valley.Presentation
         public bool Moving=>Motion.sqrMagnitude>.0001f;
         public bool Running=>Motion.sqrMagnitude>=128*128-.1f;
 
-        Vector2 Bound(Vector2 point)
-        {
-            var half=safe.rect.size/(2*Scale);
-            // Garder au moins un quart du champ sur les bornes des zones ouvertes.
-            float padX=Mathf.Min(half.x*.5f,256);
-            float padY=Mathf.Min(half.y*.5f,256);
-            float right=Story.Zones==1?960:1984;
-            float bottom=Story.Zones==1?-960:Story.Zones==2?-1472:-1984;
-            return new Vector2(Mathf.Clamp(point.x,-960-padX,right+padX),
-                Mathf.Clamp(point.y,bottom-padY,padY));
-        }
+        Vector2 Bound(Vector2 point)=>CameraRig.Bound(point,safe.rect.size,Scale,Story.Zones);
         void Recenter() { following=false; previewUntil=0; Center=Actor; Refresh(); }
         void Mode(bool overhead)
         {
@@ -254,7 +244,11 @@ namespace Valley.Presentation
                 sheet.gameObject.SetActive(false);
                 previewEnd=0;
                 hint.text=Objective;
-                if(preview && !Village) Recenter();
+                if(preview && !Village)
+                {
+                    previewUntil=0;
+                    following=true;
+                }
                 if(currentSheet=="Lanterne" || currentSheet=="Mina" || currentSheet=="Mèche"
                     || currentSheet=="Souvenir" || currentSheet=="Haku") hint.text=Objective;
                 preview=false;
@@ -353,7 +347,7 @@ namespace Valley.Presentation
                 hint.text=Objective;
             }
             if(!following) return;
-            Center=Bound(Vector2.Lerp(Center,Actor,1-Mathf.Exp(-dt/.12f)));
+            Center=Bound(CameraRig.Follow(Center,Actor,dt));
             if((Center-Actor).sqrMagnitude<.01f) Recenter();
             else Refresh();
         }
