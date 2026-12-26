@@ -1,25 +1,57 @@
 <!doctype html>
-<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La Vallée des lanternes · Deux vues de la Rive</title>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Rive · Maquettes V03</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10292d;color:#fff1d6;font:16px system-ui;text-align:center}
-header{padding:1.3em 10px 0}h1{font:normal 1.6rem Georgia;margin:0 0 .6em}
-button{font:inherit;background:#24494b;color:inherit;border:1px solid #60807b;border-radius:32px;padding:.7em 1.2em;cursor:pointer}
-[aria-pressed=true]{color:#173235;background:#ffc66b}
-main{display:flex;flex-wrap:wrap;gap:1.3em;justify-content:center;padding:1em}
-figure{margin:0}figcaption{padding-bottom:.6em;color:#ffd490}img{display:block;width:min(88vw,33vh,420px);border-radius:12px}
+*{box-sizing:border-box}body{margin:0;background:#112d30;color:#fff4d5;font:16px 'Segoe UI',sans-serif}header{text-align:center;padding:18px}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:48px;min-width:48px}button:focus-visible{outline:3px solid white}header button{padding:0 18px;border:1px solid #a99769;border-radius:28px}header [aria-pressed=true]{background:#ffd182;color:#173334}main{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:0 0 24px}section{position:relative;isolation:isolate;width:396px;height:880px;max-width:100vw;overflow:hidden;background:center/cover url(RiveNature.png);border-radius:24px;font-size:16px;--ink:#132f32;--gold:#ffce78;--paper:#122f32f5}
+section:before{content:"";position:absolute;inset:0;background:linear-gradient(#0b242955,transparent 24%,transparent 73%,#0b242965);z-index:-1}
+#dock{background-image:url(PontonNature.png)}svg{width:26px;height:26px;vertical-align:middle;flex-shrink:0}
+.top,.tools,nav,.stock,.line,.actions,.heading,.goal,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top{margin:23px 14px 0}.panel,nav,.goal,.card,.tools>button,.menu{background:var(--paper);box-shadow:0 3px 0 #603d28,0 6px 14px #102b2940,inset 0 0 0 1px #edcc8766;border-radius:18px}
+.stock{height:50px;flex:1;padding:0 13px;font-weight:650}.line{gap:5px}.clock{font-weight:600;line-height:1.12;padding:5px 10px;font-size:.84em}.clock span{display:block;color:#ffda93}.pause{border-radius:50%;width:50px;height:50px;color:var(--gold)}
+.goal{margin:12px 14px;padding:8px 11px;width:calc(100% - 28px);text-align:left;justify-content:flex-start;min-height:60px}
+.goal b{color:var(--gold);white-space:nowrap;font: bold 1.12em Georgia;border-right:1px solid #e5be7d55;padding:5px 11px 5px 3px}
+.goal span{flex:1;padding-left:4px;font-weight:500}.goal svg{width:19px;margin-left:auto}.goal[aria-expanded=false]{width:fit-content}.goal[aria-expanded=false] span{display:none}.goal[aria-expanded=false] svg{transform:rotate(180deg)}
+.tools,nav,.card,.menu{position:absolute;left:14px;right:14px;bottom:21px}
+nav{padding:6px;gap:2px}nav button{flex:1;display:grid;justify-items:center;align-items:center;gap:3px;font-size:.86em;font-weight:600;padding:6px 0;border-radius:13px}nav svg{color:#ffda98}nav .on{background:#32605c;color:#ffdb94;box-shadow:inset 0 -3px #f5ba61}
+.tools{bottom:108px}.tools>button,.actions button{height:54px;font-weight:650;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tools .primary,.primary{flex:1;background:linear-gradient(#ffda8c,#ffbc59);color:#342612;box-shadow:0 3px 0 #965827,inset 0 0 0 2px #ffe4a488;border-radius:16px}
+.menu{bottom:172px;display:flex;justify-content:space-evenly}.menu[hidden]{display:none}
+.card{padding:19px 20px 21px;border-radius:24px;background:linear-gradient(115deg,#214344fa,#112d31 72%);border:1px solid #e8bd74;max-height:55%;display:flex;flex-direction:column}
+.heading{justify-content:flex-start;gap:14px}.heading>svg{width:56px;height:56px}.heading small{color:#ffcf82;font-size:.72em;letter-spacing:.14em;font-weight:700}h2{font:normal 1.78em Georgia;margin:3px 0 0}.copy{overflow:auto}.copy p{margin:14px 0 16px;line-height:1.4}.row{padding:9px 5px;border-top:1px solid #ffdf962e;font-variant-numeric:tabular-nums}.row>*{flex:1;text-align:right}.row>:first-child{text-align:left;flex:1.55}.row .line{justify-content:flex-start}.row b{color:var(--gold)}.row:first-of-type{font-size:.86em;color:#c5dad1}.actions{padding-top:16px}.actions button:first-child{border:1px solid #94ada4;border-radius:15px}.actions .primary{flex:1.5}
+.big section{font-size:24px}.big .stock{padding:0 6px;gap:4px}.big .clock{padding:4px}.big .tools{bottom:140px}.big .menu{bottom:220px;flex-wrap:wrap}.big .tools button,.big .actions button{height:auto;min-height:68px;padding:6px}.big nav{flex-wrap:wrap}.big nav button{flex:1 0 46%;display:flex;justify-content:center}.big .line{gap:2px}
+.solo header,.solo section[hidden]{display:none}.solo main{padding:0;justify-content:flex-start}.solo section{border-radius:0}
+@media(max-width:365px){.big .top{flex-wrap:wrap}.big .stock{flex-basis:100%}.big .row{flex-wrap:wrap}.big .row>:first-child{flex-basis:100%}}
 </style>
-<header><h1>La Vallée des lanternes</h1>
-<button aria-pressed="true">Texte à 100 %</button> <button aria-pressed="false">Texte à 150 %</button></header>
-<main>
-<figure><figcaption>01 · La Rive</figcaption><a href="World74.png"><img src="World74.png" alt="Ressources, objectif, carte et commandes de la Rive"></a></figure>
-<figure><figcaption>02 · Le ponton</figcaption><a href="Card74.png"><img src="Card74.png" alt="Coût de la réparation, stock et confirmation"></a></figure>
-</main>
+<body><header><p>La Vallée des lanternes · V03 · Aperçu des deux écrans</p>
+<button aria-pressed="true">Texte à 100 %</button> <button aria-pressed="false">Texte à 150 %</button>
+<p>Essaie le repli de l’objectif et le menu Carte. Les autres commandes sont illustratives.</p></header>
+<main><section id="world" aria-label="La Rive"></section><section id="dock" aria-label="Le ponton"></section></main>
 <script>
-const controls=document.querySelectorAll('button');
-controls.forEach((control,i)=>control.onclick=()=>{
- controls.forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
- const files=i?['Large74','CardLarge74']:['World74','Card74'];
- document.querySelectorAll('img').forEach((picture,j)=>picture.parentNode.href=picture.src=files[j]+'.png');
-});
-</script></html>
+const shapes={
+wood:'<path fill="#b66638" d="M3 13 16 3Q25 3 25 13L12 24Z"/><path stroke="#ffba62" d="m10 15 11-8M14 18l9-7"/><circle fill="#ffce84" cx="8" cy="18" r="6"/><circle cx="8" cy="18" r="3" stroke="#99502e"/>',
+stone:'<path fill="#91acb7" d="M1 20 6 8 16 4 26 15 23 22 8 24Z"/><path fill="#e0ebdf" d="M6 8 16 4 18 11 9 15 1 20Z"/><path fill="#607f8a" d="M9 15 18 11 26 15 23 22 8 24Z"/>',
+leaf:'<path fill="#9dd279" d="M14 25Q2 18 2 5Q14 8 14 25M14 23Q11 7 25 3Q26 15 14 23"/><path stroke="#ffe495" d="m9 20 10-2M11 23l7-1"/>',
+pause:'<path stroke="currentColor" stroke-width="4" d="M10 7v14M18 7v14"/>',
+up:'<path d="m6 17 8-8 8 8"/>',map:'<path d="m3 7 7-3 8 3 7-3v17l-7 3-8-3-7 3Zm7-3v17m8-14v17"/>',
+village:'<path d="M2 13q6-1 12-10 6 9 12 10L14 11Zm4 1v9h16v-9m-11 9v-6h6v6M3 24h22"/>',
+hero:'<path d="M2 12Q7 7 14 4q7 3 12 8Zm6 1q1 12 12 4l1-4M4 25q10-8 20 0"/>',
+book:'<path d="M14 7Q8 3 3 5v17q6-2 11 2 5-4 11-2V5q-6-2-11 2v17"/>',
+bag:'<path d="m9 4 5 2 5-2-2 6q16 15-3 15T11 10ZM8 10h12"/>',
+dock:'<path fill="#b74f2c" d="M2 11Q9 10 13 3h2q4 7 11 8Z"/><path stroke="#ffcf80" d="M5 12h18M8 12v8m12-8v8M4 20h20M2 24l6-1 6 1 6-1 6 1M12 15h4"/>',
+arrow:'<path d="M4 14h19m-8-8 8 8-8 8"/>'
+};
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="'+(['wood','stone','leaf','dock'].includes(k)?'none':'currentColor')+'" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+shapes[k]+'</svg>'}
+const mark=(k,t)=>'<span class="line">'+icon(k)+t+'</span>';
+function hud(d){return '<div class="top"><div class="stock panel" aria-label="6 bois, 3 pierres, 0 fibre">'+mark('wood',6)+mark('stone',3)+mark('leaf',0)+'</div><button class="clock panel">08 h 10<span>Village +</span></button><button class="pause panel" aria-label="Pause">'+icon('pause')+'</button></div><button class="goal" aria-expanded="true"><b>'+(d?'2':'1')+' / 5</b><span>'+(d?'Réparez le ponton en bois.':'Examinez la lanterne près de Tom.')+'</span>'+icon('up')+'</button>'}
+const world=document.querySelector('#world'),dock=document.querySelector('#dock');
+world.innerHTML=hud(false)+'<div class="menu" hidden><button>Guide</button><button>Recentrer</button><button>−</button><button>+</button></div><div class="tools"><button class="primary">Mode Village '+icon('arrow')+'</button><button aria-expanded="false">'+icon('map')+'Carte</button></div><nav>'+['Village','Incarner','Carnet','Sac'].map((t,i)=>'<button class="'+(i===1?'on':'')+'">'+icon(['village','hero','book','bag'][i])+t+'</button>').join('')+'</nav>';
+dock.innerHTML=hud(true)+'<article class="card"><div class="heading">'+icon('dock')+'<div><small>LA RIVE</small><h2>Le ponton</h2></div></div><div class="copy"><p>La réparation donne accès à la pêche.</p><div class="row"><span>Matériau</span><span>Coût</span><span>Stock</span></div><div class="row">'+mark('wood','Bois')+'<b>4</b><span>6</span></div><div class="row">'+mark('stone','Pierre')+'<b>2</b><span>3</span></div></div><div class="actions"><button>Annuler</button><button class="primary">Réparer</button></div></article>';
+document.querySelectorAll('.goal').forEach(el=>el.onclick=()=>el.setAttribute('aria-expanded',el.getAttribute('aria-expanded')!=='true'));
+const menu=document.querySelector('.menu'),map=document.querySelector('.tools button:last-child');
+map.onclick=()=>{menu.hidden=!menu.hidden;map.setAttribute('aria-expanded',!menu.hidden)};
+const controls=document.querySelectorAll('header button');
+controls.forEach((el,i)=>el.onclick=()=>{document.body.classList.toggle('big',!!i);controls.forEach(b=>b.setAttribute('aria-pressed',b===el))});
+const query=new URLSearchParams(location.search);
+if(query.has('large'))controls[1].click();
+if(query.has('view')){document.body.classList.add('solo');(query.get('view')==='world'?dock:world).hidden=true}
+</script></body></html>

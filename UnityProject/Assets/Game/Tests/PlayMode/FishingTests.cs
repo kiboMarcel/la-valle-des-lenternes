@@ -11,6 +11,31 @@ public class FishingTests : IsolatedProfile
 {
     [UnityTest] public IEnumerator GuidedFirstLight()=>RunGuide(false);
     [UnityTest] public IEnumerator GuidedFirstLightInVolume()=>RunGuide(true);
+    static void CaptureScene(string file)
+    {
+        var camera=GameObject.Find("Caméra Rive").GetComponent<Camera>();
+        var previous=RenderTexture.active;
+        var target=camera.targetTexture;
+        var frame=RenderTexture.GetTemporary(1080,2400,24);
+        var image=new Texture2D(1080,2400,TextureFormat.RGB24,false);
+        try
+        {
+            camera.targetTexture=frame;
+            camera.Render();
+            RenderTexture.active=frame;
+            image.ReadPixels(new Rect(0,0,1080,2400),0,0);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(Application.dataPath,
+                "..","..","Artifacts",file+".rgb"),image.GetRawTextureData());
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            camera.targetTexture=target;
+            RenderTexture.ReleaseTemporary(frame);
+            Object.Destroy(image);
+        }
+    }
+
     IEnumerator RunGuide(bool volume)
     {
         yield return SceneManager.LoadSceneAsync("World");
@@ -22,10 +47,12 @@ public class FishingTests : IsolatedProfile
             Assert.NotNull(obj,id);
             obj.GetComponent<Button>().onClick.Invoke();
         }
+        bool capture=volume && System.Environment.GetEnvironmentVariable("VALLEE_UI_CAPTURE")=="1";
         var start=view.Actor;
         if(volume)
         {
             Click("Pause"); Click("Rive3D");
+            if(capture){yield return new WaitForSecondsRealtime(.7f); CaptureScene("RiveNature");}
             yield return null;
             yield return null;
         }
@@ -47,6 +74,7 @@ public class FishingTests : IsolatedProfile
             }
             else
             {
+                if(step==2 && capture){yield return new WaitForSecondsRealtime(.7f); CaptureScene("PontonNature");}
                 if(step==2) Assert.False(view.DockBuilt);
                 Click(step==3?"Alternative":"Action");
                 if(view.Open) view.Back();
