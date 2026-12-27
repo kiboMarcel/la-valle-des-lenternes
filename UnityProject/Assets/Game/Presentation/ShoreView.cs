@@ -15,7 +15,7 @@ namespace Valley.Presentation
     {
         public readonly Shore Map=new Shore();
         public float Scale { get; private set; }=1.25f;
-        public bool Open => sheet!=null && (sheet.gameObject.activeSelf || PanelOpen || gazing);
+        public bool Open => Arriving || sheet!=null && (sheet.gameObject.activeSelf || PanelOpen || gazing);
         public string Message => hint.text;
         public bool Village { get; private set; }
         public Vector2 Center { get; private set; }
@@ -50,7 +50,7 @@ namespace Valley.Presentation
             {
                 bool rounded=id is "Stock" or "Pause" or "Life" or "Objectif" or "ToggleGoal" or "Navigation"
                     or "Village" or "Incarner" or "Carnet" or "Sac" or "FirstStep" or "MapMenu" or "Fiche"
-                    or "Action" or "Fermer" or "Alternative" or "AideMarche";
+                    or "Cartouche" or "Récit" or "ArrivalNext" or "ArrivalSkip" or "Action" or "Fermer" or "Alternative" or "AideMarche";
                 Image image=rounded?r.gameObject.AddComponent<PaperPanel>():r.gameObject.AddComponent<Image>();
                 image.color=color;
             }
@@ -253,6 +253,7 @@ namespace Valley.Presentation
         }
         public void Back()
         {
+            if(Arriving){EndArrival();return;}
             if(mapMenu.gameObject.activeSelf) { CloseMap(); return; }
             if(gazing) { ExitGaze(); return; }
             if(PanelOpen) { HidePanel(); return; }

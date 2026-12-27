@@ -1,16 +1,18 @@
-# PowerShell 7.4+, Pixel 6 en portrait, HUD 0.7.6 à 100 %. Lancer depuis la racine.
+# PowerShell 7.4+, Pixel 6 en portrait, HUD 0.7.6 ou 0.8.0 à 100 %. Lancer depuis la racine.
 # Le seul paquet ciblé est la copie de test. Les captures restent dans Artifacts.
 #Requires -Version 7.4
 param(
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Serial,
-    [Parameter(Mandatory)][ValidateSet('Demarrage','Manuel','Delegue','Fluidite','Stabilite')][string]$Essai
+    [Parameter(Mandatory)][ValidateSet('Demarrage','Manuel','Delegue','Fluidite','Stabilite')][string]$Essai,
+    [switch]$E01
 )
 $ErrorActionPreference='Stop'
 $adb=Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
 $pkg='com.koffi.valleelanternes.testp06'
 $base="/sdcard/Android/data/$pkg/files"
 $activity="$pkg/com.unity3d.player.UnityPlayerActivity"
-$run="E00-$Essai-$(Get-Date -Format yyyyMMdd-HHmmss)"
+$lot=if($E01){'E01'}else{'E00'}
+$run="$lot-$Essai-$(Get-Date -Format yyyyMMdd-HHmmss)"
 $fixture=if($Essai -in 'Fluidite','Stabilite'){'L2'}else{'neuf'}
 $local="specs/preuves/E00/profils/$fixture.json"
 $null=New-Item -ItemType Directory -Force Artifacts
@@ -45,6 +47,7 @@ function TestJourneyE00 {
     SendTapE00 300 2090
     SendTapE00 510 2160
     SendTapE00 300 2090
+    if($E01){SaveFrameE00 'genese'}
     SendTapE00 240 2250
     $p=ReadProfileE00
     if(!$p.examined -or $p.dock -or ($p.stock -join '/') -ne '6/3/0'){throw 'Annulation inattendue'}
@@ -77,7 +80,8 @@ function TestJourneyE00 {
         Tee-Object -FilePath "Artifacts/$run.json"
 }
 if(!(Test-Path $local)){throw 'Profil de référence absent'}
-if((ReadDeviceE00 "dumpsys package $pkg | grep versionName") -notmatch 'versionName=0\.7\.6$'){throw 'Version attendue 0.7.6'}
+$version=if($E01){'0.8.0'}else{'0.7.6'}
+if((ReadDeviceE00 "dumpsys package $pkg | grep versionName").Trim() -ne "versionName=$version"){throw "Version attendue $version"}
 if((ReadDeviceE00 'wm size' | Select-Object -Last 1) -notmatch '1080x2400'){throw 'Format inattendu'}
 if((ReadDeviceE00 'dumpsys window policy | grep -i showing | head -1') -match 'showing=true'){throw 'Écran verrouillé'}
 $initial=ReadDeviceE00 'settings get global airplane_mode_on'
@@ -87,16 +91,36 @@ $before=ReadDeviceE00 "sha256sum $base/rive/profil.json"
 ReadDeviceE00 "cd $base && test ! -e avantE00 && test ! -e avantV00 && mv rive avantE00"
 try {
     ReadDeviceE00 "cd $base && mkdir rive"
-    & $adb -s $Serial push $local "$base/rive/profil.json"
-    if($LASTEXITCODE){throw 'Copie impossible'}
+    $fresh=$E01 -and $Essai -in 'Manuel','Delegue'
+    if(!$fresh){
+        & $adb -s $Serial push $local "$base/rive/profil.json"
+        if($LASTEXITCODE){throw 'Copie impossible'}
+    }
     if($initial -eq '0'){ReadDeviceE00 'cmd connectivity airplane-mode enable'; Start-Sleep -Seconds 3}
     if((ReadDeviceE00 'settings get global airplane_mode_on') -ne '1'){throw 'Mode avion non confirmé'}
     ReadDeviceE00 "am start -W -n $activity" | Out-Null
     Start-Sleep -Seconds 7
     AssertGameE00
+    if($fresh){
+        SaveFrameE00 'intro'
+        if($Essai -eq 'Manuel'){
+            SendTapE00 720 2260
+            SaveFrameE00 'coffre'
+            SendTapE00 720 2260
+            SaveFrameE00 'sceau'
+            SendTapE00 720 2260
+        }else{SendTapE00 240 2260}
+        Start-Sleep -Seconds 1
+        $p=ReadProfileE00
+        if($p.examined -or $p.schemaVersion -ne 4 -or ($p.stock -join '/') -ne '6/3/0'){throw 'Départ inattendu'}
+        ReadDeviceE00 "am force-stop $pkg"
+        ReadDeviceE00 "am start -W -n $activity" | Out-Null
+        Start-Sleep -Seconds 7
+        AssertGameE00
+    }
     switch($Essai){
         Demarrage { & "$PSScriptRoot/startup_c05.ps1" -Serial $Serial -Marker -EarlyPause -RoundedHud }
-        Fluidite { & "$PSScriptRoot/profile_c05.ps1" -Serial $Serial -Name E00 -Walk -PollMs 300 -Seconds 600 }
+        Fluidite { & "$PSScriptRoot/profile_c05.ps1" -Serial $Serial -Name $lot -Walk -PollMs 300 -Seconds 600 }
         Stabilite { & "$PSScriptRoot/stability_c05.ps1" -Serial $Serial }
         default { TestJourneyE00 }
     }

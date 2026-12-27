@@ -112,13 +112,13 @@ namespace Valley.Presentation
             else if(id=="Mina" && Reply!=0 || id=="Mèche")
             {
                 title.text="Mina";
-                description.text=(Reply==1?"Mina montre une gravure sur la planche.":"Mina pose la main sur le bois.")+
+                description.text=(Reply==1?"Mina montre une gravure sur la planche.":"Mina écoute le bois comme on écoute un cœur.")+
                     (Lit?"\nLa rive a retrouvé sa lumière.":"\nElle dépose la mèche dans la lanterne.");
             }
             else if(id=="Lanterne")
             {
                 description.text=Lit?"La flamme guide Haku vers la rive.":Reply==0?
-                    "La mèche a disparu. Mina peut en tresser une avec une écaille lumineuse.\n"+Objective:
+                    "Le Sceau révèle un reflet sous le ponton. Mina peut tresser une mèche avec son écaille lumineuse.\n"+Objective:
                     "La mèche est en place. Une silhouette attend dans le reflet.";
                 if(!Lit && Reply!=0)
                 {
@@ -137,7 +137,7 @@ namespace Valley.Presentation
             else if(id=="Haku")
             {
                 title.text="La première lumière";
-                description.text="Des pas brillent sur l’eau. Haku retrouve la rive.\nLe chemin des bambous est ouvert. Sora vous attend.";
+                description.text="Haku, le renard-esprit, traverse l’eau. « Nao, ton Sceau a réveillé une route ! »\nLe chemin des bambous est ouvert. Sora vous attend.";
                 verb="Ouvrir le carnet";
                 primary=()=>Show("Carnet");
             }

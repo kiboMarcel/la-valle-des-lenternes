@@ -8,6 +8,50 @@ using Valley.Bootstrap;
 
 public class StartupTests : IsolatedProfile
 {
+    [UnityTest] public IEnumerator FirstArrivalAndReplay()
+    {
+        yield return SceneManager.LoadSceneAsync("Boot");
+        for(int i=0;i<300 && !GameObject.Find("ArrivalNext");i++)yield return null;
+        var view=Object.FindFirstObjectByType<Valley.Presentation.ShoreView>();
+        void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();
+        Assert.True(view.Open);
+        var time=view.DayTime;
+        var actor=view.Actor;
+        view.PassTime(30);
+        view.Advance(.5f);
+        Assert.AreEqual(time,view.DayTime);
+        Assert.AreEqual(actor,view.Actor);
+        Click("ArrivalNext"); Click("ArrivalNext"); Click("ArrivalNext");
+        Assert.False(view.Open);
+        var store=new Valley.Infrastructure.FileStore(root);
+        var initial=store.Export();
+        CollectionAssert.AreEqual(new[]{6,3,0},store.Load().Profile.stock);
+        Assert.False(store.Load().Profile.examined);
+        Click("Pause"); Click("ReplayArrival"); Click("ArrivalSkip");
+        Assert.AreEqual(initial,store.Export());
+        yield return SceneManager.LoadSceneAsync("Boot");
+        for(int i=0;i<300 && !GameObject.Find("Pause");i++)yield return null;
+        Assert.NotNull(GameObject.Find("Pause"));
+        Assert.IsNull(GameObject.Find("ArrivalNext"));
+    }
+
+    [UnityTest] public IEnumerator ExistingActOneSaves()
+    {
+        foreach(var id in new[]{"L1","L3","L3-fin2"})
+        {
+            var file=System.IO.Path.Combine(Application.dataPath,"..","..","specs","preuves","E00","profils",id+".json");
+            var store=new Valley.Infrastructure.FileStore(root);
+            var data=System.IO.File.ReadAllText(file);
+            Assert.True(store.Import(data,store.Load().Profile.revision));
+            var previous=store.Export();
+            yield return SceneManager.LoadSceneAsync("Boot");
+            for(int i=0;i<300 && !GameObject.Find("Pause");i++)yield return null;
+            Assert.NotNull(GameObject.Find("Pause"));
+            Assert.IsNull(GameObject.Find("ArrivalNext"));
+            Assert.AreEqual(previous,store.Export());
+        }
+    }
+
     [UnityTest] public IEnumerator DockAtLargeText()
     {
         var store=new Valley.Infrastructure.FileStore(root);
@@ -137,9 +181,10 @@ public class StartupTests : IsolatedProfile
         try
         {
             yield return SceneManager.LoadSceneAsync("Boot");
-            for (int i = 0; i < 300 && GameObject.Find("Pause") == null; i++)
+            for (int i = 0; i < 300 && GameObject.Find("ArrivalSkip") == null; i++)
                 yield return null;
             Assert.AreEqual("World", SceneManager.GetActiveScene().name);
+            GameObject.Find("ArrivalSkip").GetComponent<Button>().onClick.Invoke();
             GameObject.Find("Pause").GetComponent<Button>().onClick.Invoke();
             Assert.IsNull(GameObject.Find("Increment"));
             void Click(string id)=>GameObject.Find(id).GetComponent<Button>().onClick.Invoke();

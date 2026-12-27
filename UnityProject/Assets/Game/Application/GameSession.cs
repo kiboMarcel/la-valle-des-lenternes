@@ -23,11 +23,13 @@ namespace Valley.Application
         public readonly Profile Profile;
         public readonly string Notice;
         public readonly bool CanArchive;
-        public LoadResult(Profile profile,string notice="",bool canArchive=false)
+        public readonly bool NewGame;
+        public LoadResult(Profile profile,string notice="",bool canArchive=false,bool newGame=false)
         {
             Profile=profile;
             Notice=notice;
             CanArchive=canArchive;
+            NewGame=newGame;
         }
     }
 
@@ -47,6 +49,7 @@ namespace Valley.Application
         readonly ISaveStore store;
         public Profile State { get; private set; }
         public bool Pending { get; private set; }
+        public bool NewGame { get; private set; }
         public bool Locked { get; private set; }
         public bool CanArchive { get; private set; }
         public string Notice { get; private set; }
@@ -62,6 +65,7 @@ namespace Valley.Application
         {
             Round=null;
             var result=store.Load();
+            NewGame=result.NewGame;
             State=result.Profile??new Profile();
             Locked=result.Profile==null;
             CanArchive=result.CanArchive;
@@ -102,6 +106,7 @@ namespace Valley.Application
         void Commit(Profile next)
         {
             unsaved=0;
+            NewGame=false;
             next.revision++;
             next.utc=DateTime.UtcNow.ToString("O");
             State=next;
@@ -129,6 +134,11 @@ namespace Valley.Application
             if(!next.Valid) return false;
             Commit(next);
             return !Pending;
+        }
+
+        public void FinishArrival()
+        {
+            if(NewGame && !Pending && !Locked) Commit(State.Copy());
         }
 
         public bool Examine()=>!State.examined && Record(p=>p.examined=true);

@@ -66,7 +66,7 @@ namespace Valley.Infrastructure
             {
                 return new LoadResult(null,"Lecture impossible. Réessayez.");
             }
-            if(!found) return new LoadResult(new Profile());
+            if(!found) return new LoadResult(new Profile(),newGame:true);
             if(selected==null) return new LoadResult(null,"Fichiers illisibles. Réessayez ou archivez-les.",true);
             return new LoadResult(selected,best==Current?"":"Sauvegarde récupérée.");
         }

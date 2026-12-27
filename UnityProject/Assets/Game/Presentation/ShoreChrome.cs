@@ -77,7 +77,7 @@ namespace Valley.Presentation
                 var t=Label(Box(dockTable,id,x,y,width,95,Color.clear,.5f),text,size,tone);
                 if(x<0)t.alignment=TextAnchor.MiddleLeft;
             }
-            Cell("Zone","LA RIVE",-98,414,396,32,gold);
+            Cell("Zone","POTENTIEL · LA RIVE",40,414,674,32,gold);
             Cell("Ouvrage","Le ponton",-51,340,490,58,cream);
             Cell("Matière","Matériau",-263,91,370,37,cream);
             Cell("Débit","Coût",105,91,220,37,cream);

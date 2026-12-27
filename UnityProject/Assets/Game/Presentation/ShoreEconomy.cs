@@ -154,8 +154,8 @@ namespace Valley.Presentation
                 }
             }
             QuestSheet(id,ref verb);
-            bool repair=id=="Ponton" && !DockBuilt && verb=="Réparer";
-            if(repair) description.text="La réparation donne accès à la pêche.";
+            bool repair=id=="Ponton" && !DockBuilt && order?.Action=="B01";
+            if(repair) {description.text="Le Sceau révèle un lieu de pêche.";verb="Genèse · Réparer";}
             DockLayout(repair);
             actionLabel.text=verb??"";
             action.gameObject.SetActive(verb!=null);
@@ -169,7 +169,11 @@ namespace Valley.Presentation
             if(session.Locked || session.Pending)
             {
                 bool done=currentSheet=="Archivage"?session.ArchiveAndRestart():session.Retry();
-                if(done) RestoreSession();
+                if(done)
+                {
+                    RestoreSession();
+                    if(session.NewGame) BeginArrival(true);
+                }
                 else Show("Sauvegarde");
                 return;
             }

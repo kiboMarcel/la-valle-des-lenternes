@@ -74,6 +74,7 @@ namespace Valley.Presentation
             lastScreen=size;
             lastArea=area;
             ApplySafeArea(size,area);
+            FitArrival();
         }
 
         void ApplySafeArea(Vector2Int size,Rect area)
@@ -153,6 +154,8 @@ namespace Valley.Presentation
             Choice("Contemplate","Contempler",EnterGaze);
             Choice("Files","Sauvegarde",()=>FilesPage("Importez uniquement un export original non modifié."));
             PreviewMenu();
+            Choice("ReplayArrival","Revoir le prologue",()=>{HidePanel();BeginArrival(false);});
+            if(slotCount==7) ShareLastRow();
         }
         void SettingsPage()
         {
@@ -188,6 +191,10 @@ namespace Valley.Presentation
                 Save("vibration",vibration);
             });
             Choice("Ring","Anneau"+State(showRing),()=>Save("ring",showRing=!showRing));
+            ShareLastRow();
+        }
+        void ShareLastRow()
+        {
             options[6].rectTransform.anchoredPosition=new Vector2(-247,76);
             panelClose.sizeDelta=new Vector2(479,144);
             panelClose.anchoredPosition=new Vector2(247,76);

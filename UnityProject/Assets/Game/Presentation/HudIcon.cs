@@ -30,6 +30,17 @@ namespace Valley.Presentation
             }
             switch(symbol)
             {
+                case "Lueur":
+                    Stroke(1,14,1,14,4,10,4,10,6,18,6,18,4,14,4);
+                    Stroke(2,10,7,7,10,7,17,10,20,18,20,21,17,21,10,18,7,10,7);
+                    Stroke(1,11,22,17,22); Stroke(1,14,23,14,26); Stroke(1,8,11,20,11); Stroke(1,8,16,20,16); break;
+                case "Coffre":
+                    Stroke(2,3,11,6,6,22,6,25,11,25,22,3,22,3,11,25,11);
+                    Stroke(1,8,6,8,22); Stroke(1,20,6,20,22); Stroke(2,14,12,14,15); break;
+                case "Sceau":
+                    Stroke(1,14,2,26,14,14,26,2,14,14,2);
+                    Stroke(1,14,21,14,13,8,11,10,16,14,18,19,15,20,11,14,13,14,8);
+                    Stroke(2,14,7,14,7); break;
                 case "Pause": Stroke(4,10,7,10,21); Stroke(4,18,7,18,21); break;
                 case "Village":
                 case "Ponton":

@@ -44,7 +44,7 @@ namespace Valley.Presentation
             switch(id)
             {
                 case "Sora":
-                    description.text="« Quand le vent s’est tu, j’ai gardé cinq brins pour lui rendre sa voix. »\n"+Objective;
+                    description.text="« Nao, ton Sceau peut relever cet atelier. Moi, je sais rendre sa voix au vent. »\n"+Objective;
                     break;
                 case "Atelier":
                 case "Pavillon":
@@ -93,7 +93,7 @@ namespace Valley.Presentation
                     description.text="Une pluie fine tombe. Dans le reflet, Yui retient la porte pendant la crue. Le col est ouvert.";
                     break;
                 case "Stèle":
-                    description.text="« Les portes protègent les vivants. Les lanternes ramènent ceux qui se sont perdus. »\n"+Objective;
+                    description.text="« Les cités ont gardé leur lumière pour elles. Une à une, les routes se sont endormies. »\n"+Objective;
                     break;
                 case "Yui":
                     description.text=Story.yui?"« Cette nuit-là, j’ai fermé la porte pour sauver le village. Où guideras-tu la lumière ? »":Objective;
@@ -130,11 +130,11 @@ namespace Valley.Presentation
                     };
                     break;
                 case "La fête":
-                    description.text="Trois lumières brillent dans la vallée. Les habitants se retrouvent enfin sous les lanternes.";
+                    description.text="Fin de l’acte I · Les lanternes oubliées\nTrois lumières brillent. Mina déplie un plan. « Et si on bâtissait des maisons pour ceux qui reviendront ? »";
                     verb="Générique"; primary=()=>Show("Générique");
                     break;
                 case "Générique":
-                    description.text="La Vallée des lanternes\nAvec Nao, Tom, Mina, Sora, Yui et Haku\nMerci d’avoir guidé les esprits.";
+                    description.text="L’Empire des esprits · Fin du prototype\nAvec Nao, Tom, Mina, Sora, Yui et Haku.\nLe quartier viendra plus tard. La vallée reste à explorer librement.";
                     verb="Continuer en jeu libre"; primary=Back;
                     break;
                 case "Carillon tressé":
