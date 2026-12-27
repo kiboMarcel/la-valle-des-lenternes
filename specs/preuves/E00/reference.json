@@ -1,0 +1,22 @@
+{
+  "commit": "a2fe5d216c64337a436287f3ecb3d75d2ffe74cd",
+  "catalogues": {
+    "balance.json": "60a5d5123ec58a5183a95ceca8baece2d8730fa6f4c4f958f6baf78b6959e7f0",
+    "map.json": "d9248680b8ca18f2fbfea4ad4260135f351f0f34b468e3753b4e9622771e7b7f",
+    "mirrors.json": "44442c668ab1055e9b909791aaf5601aef66a5f49ab16d6c3569ca5ab8d2dd0b"
+  },
+  "profils": {
+    "enigme2.json": "c716b963b7e1ad13c416b88d6d225186e9223a3174124caa32d27717468a5a4c",
+    "enigme3.json": "2419bde0cc82ff473d97b4d1ef8c0adf8ca711a8b8ee9bcf751f1a4df146f5e8",
+    "L1.json": "a0da8abd2b532c6c60b96b0e56e674478484cad2f8e1a3a681a11963f6f3a5c5",
+    "L2.json": "7fe72810b1187f2ecc1762216e526933e413b3f03ed7a65e45538314ce38cf3f",
+    "L3-fin2.json": "946202735849a3c2edfb6d8065ffc9dda9bc76b9e004472abdbdf1018d23ebfe",
+    "L3.json": "2ce25ca849fc41ab8d30f620766e1b225c92851e884d1fc99945bc1d574d2afe",
+    "neuf.json": "1e19ca475c24497ab58ec9559380fa301a8ff9d370d0b80cff5a9d3dc43f59ec",
+    "peche.json": "8e24f5427239891fe82a9016933bce1bdccc40b1a31d8b90c5e1d4f672558649",
+    "reglages.json": "c5e71ea14a12aa083b0454716f5cc1afe799fb04cdd4fd1529d524e58cb9c6bf",
+    "v1.json": "d5ff57e6f8669b79eafcc3286c894c666901998f6f09b521dd13bd65c991a008",
+    "v2.json": "cac502f4c8b1e6c4f229413303c1bb7a6bd401d421292e23c8a06f1a1d08fedc",
+    "v3.json": "18c9757285fc571bc7189d9d6ec8fc4a44d182b949e05d018d7ecacf1f476754"
+  }
+}

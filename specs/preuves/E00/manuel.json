@@ -1,0 +1,15 @@
+{
+  "lit": true,
+  "dock": true,
+  "memory": true,
+  "answer": 2,
+  "best": 2,
+  "stock": [
+    2,
+    1,
+    0
+  ],
+  "x": 6,
+  "y": 8,
+  "village": true
+}

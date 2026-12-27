@@ -1,6 +1,6 @@
 # Mesure externe conservatrice sur Pixel 6 en mode Incarner, écran 1080 × 2400.
 # Les temps comprennent ADB et le transfert des captures du jeu.
-param([Parameter(Mandatory)][string]$Serial,[switch]$Marker,[switch]$EarlyPause)
+param([Parameter(Mandatory)][string]$Serial,[switch]$Marker,[switch]$EarlyPause,[switch]$RoundedHud)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
@@ -30,6 +30,9 @@ function Visible([bool]$pause) {
         if($img.Width -ne 1080 -or $img.Height -ne 2400){throw 'Format non pris en charge'}
         if($pause){
             return (MatchPixel $img 40 1540 24 48 53) -and (MatchPixel $img 75 1840 63 109 104)
+        }
+        if($RoundedHud){
+            return (MatchPixel $img 829 230 47 80 82) -and (MatchPixel $img 322 2265 50 96 92)
         }
         return (MatchPixel $img 845 183 47 80 82) -and (MatchPixel $img 333 2256 255 198 107)
     } finally { $img.Dispose() }
